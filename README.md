@@ -1,18 +1,18 @@
-# [Nome do projeto]
+# [Midas]
 
 [Escreva um ou dois  parágrafo resumindo o objetivo do seu projeto.]
 
 ## Alunos integrantes da equipe
 
-* [Nome completo do aluno 1]
-* [Nome completo do aluno 2]
-* [Nome completo do aluno 3]
-* [Nome completo do aluno 4]
+* [Pedro Henrique Cardoso Maia]
+* [Rondinelly Martins Silva]
+* [Tiago Santos Nogueira]
+* [Welbert Junio Afonso de Almeida]
 
 ## Professores responsáveis
 
-* [Nome completo do professor 1]
-* [Nome completo do professor 2]
+* [Daniel de Oliveira Capanema]
+* [Cristiano Neves Rodrigues]
 
 ## Instruções de utilização
 
