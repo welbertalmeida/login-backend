@@ -1,0 +1,105 @@
+body {
+  background-color: #f9f9f9;
+}
+
+.navbar {
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand img {
+  height: 24px;
+}
+
+.search-bar {
+  width: 60%;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 110px; /* largura da sidebar */
+  height: 100vh;
+  background-color: #5f2eea;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+  gap: 20px;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+}
+
+.sidebar img {
+  width: 50px;
+  height: 50px;
+  margin-bottom: 20px;
+}
+
+.sidebar a {
+  color: white;
+  font-size: 1.4rem;
+  text-decoration: none;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.sidebar a:hover {
+  transform: scale(1.1);
+  color: #dcdcff;
+}
+
+
+.main-content {
+  margin-left: 250px;
+  padding: 20px;
+}
+
+.video-thumbnail {
+border-radius: 8px;
+overflow: hidden;
+}
+
+.video-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin: 10px 0 5px;
+}
+
+.video-details {
+  color: #606060;
+  font-size: 13px;
+}
+
+
+.categories {
+  margin-bottom: 20px;
+}
+
+.categories button {
+  border: none;
+  background-color: #f1f1f1;
+  margin-right: 10px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.categories button:hover {
+  background-color: #ddd;
+}
+
+.url-title {
+  text-decoration: none;
+  color: #3B3740;
+  font-weight: bold;
+  font-size: 40px;
+}
+
+.url-title:hover {
+  text-decoration: none;
+  color: #0D6AA8;
+  transition: 0.2s;
+ 
+}
