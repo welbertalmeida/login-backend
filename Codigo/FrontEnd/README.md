@@ -1,39 +1,92 @@
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=15963454&assignment_repo_type=AssignmentRepo)
-# Descontrole financeiro
+# Código Fonte
 
-Nosso projeto tem como principal objetivo facilitar a gestão financeira diária e o planejamento mensal dos usuários, promovendo maior controle e organização das finanças. Utilizamos gráficos interativos e tabelas dinâmicas para oferecer uma experiência visual clara, que simplifica o entendimento dos dados financeiros. A plataforma foi cuidadosamente projetada para ser intuitiva e acessível, permitindo uma navegação fluida. 
+Essa é a pasta para a manter o programa que vocês vão construir no contexto dessa disciplina. 
 
-Com funcionalidades pensadas tanto para quem está dando os primeiros passos na vida financeira quanto para quem já tem um histórico consolidado, buscamos oferecer uma ferramenta completa e adaptável às diversas fases e necessidades financeiras.
+Se necessário, descreva neste arquivo aspectos relevantes da estrutura de diretórios criada para organização do código.
 
-## Alunos integrantes da equipe
+Uma sugestão da estrutura de diretórios para o projeto é a seguinte:
 
-* Alessandro Andrade de Oliveira
-* Pedro Henrique Cardoso Maia
-* André Almeida Costa
-* Davi Manoel Bernardes
-* Tiago Santos Nogueira
-* Felipe Quites Lopes
+```plaintext
+codigo/  (essa pasta aqui)
+│
+├── db/
+│   └── db.json (estruturas de dados)
+│
+├── public/ (seu site - front end)
+│   ├── assets/
+│   │   ├── css/
+│   │   │   ├── styles.css
+│   │   │   └── (outros arquivos .css)
+│   │   │
+│   │   ├── js/
+│   │   │   ├── app.js
+│   │   │   └── (outros arquivos .js)
+│   │   │
+│   │   ├── images/
+│   │   │   ├── logo.png
+│   │   │   └── (outras imagens)
+│   │   │
+│   │   └── fonts/
+│   │       ├── font1.ttf
+│   │       └── (outras fontes)
+│   │
+│   ├── modulos/
+│   │   ├── modulo-1/
+│   │   │   └── (arquivos do módulo)
+│   │   │
+│   │   └── modulo-2/
+│   │       └── (arquivos do módulo)
+│   │
+│   ├── index.html (página inicial front end)
+│   ├── about.html
+│   ├── contact.html
+│   └── (outras páginas)
+│
+│── index.js (app back end)
+│── package.json (configuração back end)
+└── README.md (este arquivo aqui)
+```
 
-## Professores responsáveis
+## Parte Front End
 
-* Rommel Vieira Carneiro
-* Luciana Mara Freitas Diniz
-* João Carlos OLiveira Caetano
+Para montar seu site, edite os arquivos existentes e crie novos arquivos na pasta `public` que mantem todos os arquivos da parte de Front End do site, a interface que é vista pelo usuário no navegador.
 
+Nesta pasta public, sugerimos que você organize os arquivos do seu site da seguinte maneira:
 
+* Pasta `assets`: os arquivos de formatação (CSS), os scripts (JS), as imagens utilizadas no site (JPG, PNG, GIF, SVG, etc), fontes (TTF) e outros arquivos gerais utilizados por todo o site.
+* Pasta `modulos`: os arquivos utilizados na implementação das funcionalidades do site. Separe uma sub-pasta para cada novo módulo ou funcionalidade. Pode também ser utilizado para dividir o trabalho de cada membro do grupo.
+* Arquivo `index.html`: arquivo que representa a "home page" do site.
 
-## Instruções de utilização 
+## Parte Back End
 
-> **IMPORTANTE: APAGUE ESSA SEÇÃO DE INSTRUÇÕES ANTES DE ENTREGAR SEU TRABALHO**
+Para esse projeto vamos utilizar o ambiente de execução **[Node.js](https://nodejs.org/)** para montar um Back End bem simplificado, porém poderoso que utiliza o módulo **[JSON Server](https://github.com/typicode/json-server#readme)**. Não se preocupe, você não precisa conhecer como programar para o ambiente Node.js e nem alterar estes arquivos para colocar o seu site funcionando.
 
-No desenvolvimento desse trabalho, o grupo deverá utilizar esse repositório como local para entrega de todos os artefatos a serem produzidos. Em especial, o grupo deverá providenciar a alteração dos seguintes arquivos:
+Na estrutura de arquivos que vocês estão recebendo, você vai encontrar, ainda, outra pasta e alguns arquivos. São eles:
 
-* **Capa do projeto** (Esse arquivo aqui): Informação básica sobre o projeto, alunos do grupo e professores responsáveis;
-* **Arquivo CITATION.cff**: descritor do projeto, utilizado para geração do certificado ao final da disciplina.
-* **Pasta código**: todos os arquivos resultantes da programação do software.
-* **Pasta docs --> arquivo README.md**: Documentação completa do projeto.
+* Pasta `db`: local onde é armazenado o arquivo com as estruturas de dados utilizadas pela aplicação. O conteúdo é composto apenas pelo arquivo `db.json`.
+* Arquivo `index.js`: arquivo que inicializa o servidor web e a aplicação de back end no ambiente do Node.js, fornecendo uma API RESTful a partir do arquivo `db.json`. Evite alterar esse arquivo
+* Arquivo `package.js`: arquivo com as configurações da aplicação de back end.
 
-Toda a documentação do projeto é realizado por meio do Markdown, uma linguagem de formatação adotada pelo GitHub e por diversas outras plataformas. Aprenda Markdown e use-o para documentar o projeto:
+## Setup e execução do ambiente
 
-* [Sintaxe básica de gravação e formatação no GitHub - GitHub Docs](https://docs.github.com/pt/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax)
-* [Markdown® Básico: Sintaxe, Uso &amp; Exemplos [Passo a Passo]](https://markdown.net.br/sintaxe-basica/)
+Para executar a apilcação de back end e permitir o acesso ao seu site, você deverá instalar o Node.js no seu computador. Para isso siga as instruções no site do [**Node.js**](https://nodejs.org/), fazendo o download da versão LTS (versão mais estável do ambiente).
+
+Assim que o Node.js estiver instalado no seu computador, você deve abrir o terminal na pasta do seu projeto e executar os seguintes comandos:
+
+```
+$> npm install
+```
+
+Isso fará com que o NPM instale todos os pacotes necessários para executar o Back End. O NPM é o aplicativo que gerencia dependências de um projeto e instala os pacotes do Node.JS.
+
+Em seguida, com os pacotes já instalados, basta executar o seguinte comando:
+
+```
+$> npm start
+```
+
+Isso fará com que o Node.js execute sua aplicação de Back End, subindo o servidor Web e a API RESTful que é provida pelo JSON Server a partir do arquivo `db.json`.
+
+## Dúvidas e Suporte
+
+Se tiver dúvidas, procure a monitoria para que te ajudem a entender todo o ambiente e te ajudem na implementação do seu projeto.
