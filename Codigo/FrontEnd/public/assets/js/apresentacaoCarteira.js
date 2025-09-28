@@ -1,149 +1,186 @@
-const apiUrl = 'http://localhost:3001/carteiras';
-const lancamentosUrl = 'http://localhost:3001/lancamentos'; // URL para os lançamentos
+const API_CARTEIRAS = "http://localhost:3001/carteiras";
+const API_LANCAMENTOS = "http://localhost:3001/lancamentos";
 
-let selectedAccountId = null;
+const cardsContainer = document.getElementById("cardsContainer");
+const saldoAtualEl = document.getElementById("saldoAtual");
+const totalReceitasEl = document.getElementById("totalReceitas");
+const totalDespesasEl = document.getElementById("totalDespesas");
 
-async function loadCarteiras() {
-    try {
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error('Erro ao carregar as carteiras.');
+document.addEventListener("DOMContentLoaded", () => {
+  carregarContas();
+  carregarResumo();
+});
 
-        const contas = await response.json();
+// Função para carregar as contas
+async function carregarContas() {
+  try {
+    const response = await fetch(API_CARTEIRAS);
+    if (!response.ok) throw new Error("Erro ao buscar contas");
 
-        // Carrega os lançamentos
-        const lancamentosResponse = await fetch(lancamentosUrl);
-        if (!lancamentosResponse.ok) throw new Error('Erro ao carregar os lançamentos.');
-        
-        const lancamentos = await lancamentosResponse.json();
+    const contas = await response.json();
+    cardsContainer.innerHTML = "";
 
-        // Calcular o valor total das carteiras
-        const valorTotal = contas.reduce((total, conta) => {
-            // Filtra os lançamentos relacionados à carteira
-            const lancamentosConta = lancamentos.filter(lancamento => lancamento.id_carteira === conta.id);
-            
-            // Calcula o saldo da carteira (inicial + lançamentos de receita e despesa)
-            const saldoConta = lancamentosConta.reduce((saldo, lancamento) => {
-                if (lancamento.tipo === 'receita') {
-                    return saldo + lancamento.valor;
-                } else if (lancamento.tipo === 'despesa') {
-                    return saldo - lancamento.valor;
-                }
-                return saldo;
-            }, conta.saldo || 0); // Considera o saldo inicial se houver
+    contas.sort((a, b) => a.nomeConta.localeCompare(b.nomeConta));
 
-            conta.saldo = saldoConta; // Atualiza o saldo da conta
+    contas.forEach(conta => {
+      const card = document.createElement("div");
+      card.classList.add("card-conta");
 
-            return total + saldoConta; // Soma para o total geral
-        }, 0);
+      const imagemBanco = conta.imagemBanco || "../../assets/images/bancos/default.png";
+      const saldo = conta.saldoPrevisto || conta.saldo || 0;
 
-        // Exibe o valor total
-        document.getElementById('total-valor').textContent = `R$ ${valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="card-header-left" onclick="mostrarDetalhesCarteira('${conta.id}')">
+            <div class="icon">
+              <img src="${imagemBanco}" alt="Banco" class="bank-logo">
+            </div>
+            <h5 class="m-0">${conta.nomeConta}</h5>
+          </div>
+          <div class="card-header-right dropdown">
+            <button class="btn btn-link p-0" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" onclick="editarConta('${conta.id}')">Editar</a></li>
+              <li><a class="dropdown-item text-danger" href="#" onclick="excluirConta('${conta.id}')">Excluir</a></li>
+            </ul>
+          </div>
+        </div>
 
-        // Exibe as carteiras
-        const carteirasContainer = document.getElementById('carteiras-container');
-        carteirasContainer.innerHTML = '';
+        <div class="card-body" onclick="mostrarDetalhesCarteira('${conta.id}')">
+          <div class="saldo-row">
+            <span class="saldo-label">Saldo atual</span>
+            <span class="saldo-value">${formatarMoeda(saldo)}</span>
+          </div>
+        </div>
+      `;
 
-        contas.forEach(conta => {
-            const itemCarteira = document.createElement('div');
-            itemCarteira.className = 'carteira-item';
-            itemCarteira.setAttribute('data-id', conta.id);
-
-            itemCarteira.style.backgroundColor = conta.id_cor; // Cor da carteira
-
-            itemCarteira.innerHTML = `
-                <h3>${conta.nomeConta}</h3>
-                <p>R$ ${conta.saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
-                <div class="carteira-icone" style="background-color: ${conta.id_cor}">
-                    ${conta.id_icone} <!-- Insira o ícone diretamente ou use <img src="..."> se necessário -->
-                </div>
-                <p class="meta">Meta: R$ ${conta.meta.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) || 'Não definida'}</p>
-                <p class="tipo">Tipo: ${conta.tipo || 'Não definido'}</p>
-                <p class="descricao">Descrição: ${conta.descricaoConta || 'Não disponível'}</p>
-            `;
-
-            itemCarteira.addEventListener('click', () => selectAccount(conta.id));
-
-            carteirasContainer.appendChild(itemCarteira);
-        });
-    } catch (error) {
-        console.error('Erro:', error);
-    }
+      cardsContainer.appendChild(card);
+    });
+  } catch (error) {
+    console.error("Erro ao carregar contas:", error);
+  }
 }
 
-function selectAccount(accountId) {
-    selectedAccountId = accountId;
+// Função para exibir detalhes da carteira
+async function mostrarDetalhesCarteira(id) {
+  try {
+    const response = await fetch(`${API_CARTEIRAS}/${id}`);
+    if (!response.ok) throw new Error("Erro ao buscar detalhes da conta");
 
-    const allItems = document.querySelectorAll('.carteira-item');
-    allItems.forEach(item => {
-        item.classList.remove('selected');
+    const conta = await response.json();
+
+    const detalhesHTML = `
+      <p><strong>Nome da Conta:</strong> ${conta.nomeConta}</p>
+      <p><strong>Descrição:</strong> ${conta.descricaoConta || '---'}</p>
+      <p><strong>Meta:</strong> ${conta.meta ? formatarMoeda(conta.meta) : 'Não definida'}</p>
+      <p><strong>Tipo:</strong> ${conta.tipo || 'Não informado'}</p>
+      <p><strong>Detalhes:</strong> ${conta.detalhes || '---'}</p>
+      <p><strong>Saldo Atual:</strong> ${formatarMoeda(conta.saldo)}</p>
+      <p><strong>Cor da Conta:</strong> <span style="display:inline-block;width:20px;height:20px;background:${conta.id_cor};border-radius:50%;"></span></p>
+    `;
+
+    document.getElementById("detalhesCarteiraConteudo").innerHTML = detalhesHTML;
+
+    const modal = new bootstrap.Modal(document.getElementById('detalhesCarteiraModal'));
+    modal.show();
+  } catch (error) {
+    console.error("Erro ao exibir detalhes da conta:", error);
+    alert("Erro ao carregar os detalhes da conta.");
+  }
+}
+
+// Função para excluir uma conta
+async function excluirConta(id) {
+  if (!confirm("Tem certeza que deseja excluir esta conta?")) return;
+
+  try {
+    const response = await fetch(`${API_CARTEIRAS}/${id}`, {
+      method: "DELETE"
     });
 
-    const selectedItem = document.querySelector(`.carteira-item[data-id="${accountId}"]`);
-    if (selectedItem) {
-        selectedItem.classList.add('selected');
-    }
+    if (!response.ok) throw new Error("Erro ao excluir conta");
+
+    alert("Conta excluída com sucesso!");
+    carregarContas();
+    carregarResumo();
+  } catch (error) {
+    console.error("Erro ao excluir conta:", error);
+    alert("Erro ao excluir conta.");
+  }
 }
 
-async function deleteSelectedAccount() {
-    if (selectedAccountId === null) {
-        alert('Selecione uma conta para deletar.');
-        return;
+// Função para editar uma conta (preenche modal)
+async function editarConta(id) {
+  try {
+    const response = await fetch(`${API_CARTEIRAS}/${id}`);
+    if (!response.ok) throw new Error("Erro ao buscar conta para edição");
+
+    const conta = await response.json();
+
+    // Preenche os campos do modal de cadastro
+    document.getElementById("nomeContaNovaConta").value = conta.nomeConta;
+    document.getElementById("saldoInicialNovaConta").value = conta.saldo;
+    document.getElementById("descricaoContaNovaConta").value = conta.descricaoConta || '';
+    document.getElementById("metaNovaConta").value = conta.meta || '';
+    document.getElementById("tipoNovaConta").value = conta.tipo || '';
+    document.getElementById("detalhesNovaConta").value = conta.detalhes || '';
+
+    // Seleciona banco
+    if (conta.imagemBanco) {
+      const bancoRadio = document.querySelector(`input[name='imagemBanco'][value="${conta.imagemBanco}"]`);
+      if (bancoRadio) bancoRadio.checked = true;
     }
 
-    const confirmation = confirm('Tem certeza de que deseja deletar esta conta?');
-    if (!confirmation) return;
-
-    try {
-        const response = await fetch(`${apiUrl}/${selectedAccountId}`, { method: 'DELETE' });
-        if (!response.ok) throw new Error('Erro ao deletar a conta.');
-
-        alert('Conta deletada com sucesso!');
-    
-        const selectedItem = document.querySelector(`.carteira-item[data-id="${selectedAccountId}"]`);
-        if (selectedItem) selectedItem.remove();
-
-        selectedAccountId = null;
-
-        loadCarteiras();
-    } catch (error) {
-        console.error('Erro ao deletar a conta:', error);
+    // Seleciona cor
+    if (conta.id_cor) {
+      const corRadio = document.querySelector(`input[name='id_cor'][value="${conta.id_cor}"]`);
+      if (corRadio) corRadio.checked = true;
     }
+
+    // Define modo de edição
+    document.getElementById('formNovaConta').dataset.editId = id;
+
+    // Abre modal
+    const modal = new bootstrap.Modal(document.getElementById('novaContaModal'));
+    modal.show();
+  } catch (error) {
+    console.error("Erro ao carregar conta para edição:", error);
+    alert("Erro ao carregar dados para edição.");
+  }
 }
 
-async function loadData(id) {
-    try {
-        const response = await fetch(`${apiUrl}/${id}`);
-        if (!response.ok) throw new Error('Erro ao carregar os dados da conta.');
+// Função para carregar o resumo financeiro
+async function carregarResumo() {
+  try {
+    const response = await fetch(API_LANCAMENTOS);
+    if (!response.ok) throw new Error("Erro ao buscar lançamentos");
 
-        const conta = await response.json();
-    
-        document.getElementById('nomeConta').value = conta.nomeConta;
-        document.getElementById('saldo').value = conta.saldo;
-        document.getElementById('descricaoConta').value = conta.descricaoConta;
-        document.getElementById('meta').value = conta.meta;
-        document.getElementById('tipo').value = conta.tipo;
-        document.getElementById('detalhes').value = conta.detalhes;
+    const lancamentos = await response.json();
 
-        document.querySelector(`input[name="id_icone"][value="${conta.id_icone}"]`).checked = true;
-        document.querySelector(`input[name="id_cor"][value="${conta.id_cor}"]`).checked = true;
+    let totalReceitas = 0;
+    let totalDespesas = 0;
 
-        updatePreview();
-    } catch (error) {
-        console.error('Erro:', error);
-    }
+    lancamentos.forEach(item => {
+      if (item.tipo === "receita") totalReceitas += item.valor;
+      else if (item.tipo === "despesa") totalDespesas += item.valor;
+    });
+
+    const saldoAtual = totalReceitas - totalDespesas;
+
+    saldoAtualEl.textContent = formatarMoeda(saldoAtual);
+    totalReceitasEl.textContent = formatarMoeda(totalReceitas);
+    totalDespesasEl.textContent = formatarMoeda(totalDespesas);
+  } catch (error) {
+    console.error("Erro ao carregar resumo:", error);
+  }
 }
 
-function editSelectedAccount() {
-    if (selectedAccountId === null) {
-        alert('Selecione uma conta para editar.');
-        return;
-    }
-
-    window.location.href = `/editar/carteiras?id=${selectedAccountId}`;
+// Função para formatar valores como moeda brasileira
+function formatarMoeda(valor) {
+  return valor.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
 }
-
-document.addEventListener('DOMContentLoaded', loadCarteiras);
-
-document.getElementById('edit-carteira').addEventListener('click', editSelectedAccount);
-
-document.getElementById('delete-carteira').addEventListener('click', deleteSelectedAccount);

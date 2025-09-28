@@ -73,6 +73,42 @@
       "id_icone": "👶",
       "id_cor": "#f39c12",
       "id": "65AwP8H"
+    },
+    {
+      "nomeConta": "Caixa",
+      "saldo": 5000,
+      "saldoPrevisto": 5000,
+      "imagemBanco": "../../assets/images/bancos/bb.png",
+      "id_cor": "#27ae60",
+      "id": "Plm03R8"
+    },
+    {
+      "nomeConta": "Bradesco",
+      "saldo": 6000,
+      "saldoPrevisto": 6000,
+      "imagemBanco": "../../assets/images/bancos/bradesco.png",
+      "id_cor": "#f39c12",
+      "id": "NChTZ-f"
+    },
+    {
+      "nomeConta": "Caixa",
+      "saldo": 100,
+      "saldoPrevisto": 100,
+      "imagemBanco": "../../assets/images/bancos/caixa.png",
+      "id_cor": "#27ae60",
+      "id": "L5ly-xp"
+    },
+    {
+      "nomeConta": "Conta BB",
+      "saldo": 15000,
+      "descricaoConta": "Conta BB",
+      "meta": 5000,
+      "tipo": "Conta Corrente",
+      "detalhes": "Conta BB",
+      "imagemBanco": "../../assets/images/bancos/itau.png",
+      "id_cor": "#27ae60",
+      "incluirSaldo": false,
+      "id": "sN5Lqed"
     }
   ],
   "categorias": [
@@ -307,41 +343,53 @@
       "tipo": "despesa",
       "data": "2025-09-20",
       "id": 19
+    },
+    {
+      "descricao": "Conta de luz",
+      "categoria": "1000",
+      "valor": 500,
+      "id_carteira": "Inter",
+      "status": false,
+      "tipo": "receita",
+      "data": "2025-09-26",
+      "id": 22
+    },
+    {
+      "descricao": "Conta de luz",
+      "categoria": "100",
+      "valor": 500,
+      "id_carteira": "Inter",
+      "status": false,
+      "tipo": "receita",
+      "data": "2025-09-26",
+      "id": 23
+    },
+    {
+      "descricao": "Conta de luz",
+      "categoria": "Contas",
+      "valor": 1000,
+      "id_carteira": "Inter",
+      "status": false,
+      "tipo": "despesa",
+      "data": "2025-09-26",
+      "id": 24
     }
   ],
   "objetivos": [
     {
-      "nome": "Mudar de país",
-      "valor": 100000,
-      "valorInicial": 25500,
-      "data": "2025-05-30",
-      "cor": "#4caf50",
-      "descricao": "Me mudar para suíça",
-      "icone": "fas fa-question-circle",
-      "depositos": [
-        {
-          "id": 1733582532265,
-          "valor": 500,
-          "data": "2024-12-14"
-        },
-        {
-          "id": 1733667539612,
-          "valor": 20000,
-          "data": "2024-12-04"
-        }
-      ],
-      "id": 22
+      "concluido": true,
+      "id": 24
     },
     {
-      "nome": "Comprar uma casa",
-      "valor": 300,
-      "valorInicial": 100,
-      "data": "2024-12-01",
+      "nome": "Comprar um carro",
+      "valor": 200000,
+      "valorInicial": 2000,
+      "data": "2025-09-26",
       "cor": "#4caf50",
-      "descricao": "Comprar uma casa",
+      "descricao": "Comprar um carro esportivo",
       "icone": "fas fa-question-circle",
       "depositos": [],
-      "id": 23
+      "id": 26
     }
   ],
   "tipos_de_objetivos": [
@@ -399,12 +447,12 @@
       "id": 4
     },
     {
-      "titulo": "Fazer compras",
-      "descricao": "Fazer compras",
-      "valor": 500,
-      "data": "2025-09-19",
-      "status": true,
-      "frequencia": "null",
+      "titulo": "Receber aluguel",
+      "descricao": "Receber aluguel",
+      "valor": 5000,
+      "data": "2025-09-26",
+      "status": false,
+      "frequencia": "semanal",
       "id": 5
     }
   ]

@@ -1,111 +1,52 @@
-const apiUrl = 'http://localhost:3001/carteiras';
+const formConta = document.getElementById("formNovaConta");
 
-async function addData() {
+if (formConta) {
+  formConta.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  const nomeConta = document.getElementById('nomeConta').value;
-  const saldo = document.getElementById('saldo').value;
-  const descricaoConta = document.getElementById('descricaoConta').value;
-  const meta = document.getElementById('meta').value;
-  const tipo = document.getElementById('tipo').value;
-  const detalhes = document.getElementById('detalhes').value;
+    const editId = formConta.dataset.editId;
 
+    const novaConta = {
+      nomeConta: document.getElementById("nomeContaNovaConta").value,
+      saldo: parseFloat(document.getElementById("saldoInicialNovaConta").value),
+      descricaoConta: document.getElementById("descricaoContaNovaConta").value,
+      meta: parseFloat(document.getElementById("metaNovaConta").value) || 0,
+      tipo: document.getElementById("tipoNovaConta").value,
+      detalhes: document.getElementById("detalhesNovaConta").value,
+      imagemBanco: document.querySelector("input[name='imagemBanco']:checked").value,
+      id_cor: document.querySelector("input[name='id_cor']:checked").value,
+      incluirSaldo: document.getElementById("incluirSaldoNovaConta").checked
+    };
 
-  const iconeSelecionado = document.querySelector('input[name="id_icone"]:checked');
-  const id_icone = iconeSelecionado ? iconeSelecionado.value : null;
+    try {
+      const url = editId ? `${API_CARTEIRAS}/${editId}` : API_CARTEIRAS;
+      const method = editId ? "PUT" : "POST";
 
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(novaConta),
+      });
 
-  const corSelecionada = document.querySelector('input[name="id_cor"]:checked');
-  const id_cor = corSelecionada ? corSelecionada.value : null;
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Erro ao salvar conta: ${errorText}`);
+      }
 
+      alert(editId ? "Conta atualizada com sucesso!" : "Conta criada com sucesso!");
 
-  if (!nomeConta || !saldo || !descricaoConta || !meta || !tipo || !id_icone || !id_cor) {
-    alert('Por favor, preencha todos os campos!');
-    return;
-  }
+      // Limpa o form e remove o editId
+      formConta.reset();
+      delete formConta.dataset.editId;
 
+      const modal = bootstrap.Modal.getInstance(document.getElementById('novaContaModal'));
+      modal.hide();
 
-  const novaConta = {
-    nomeConta,
-    saldo: parseFloat(saldo),
-    descricaoConta,
-    meta: parseFloat(meta),
-    tipo,
-    detalhes,
-    id_icone,
-    id_cor
-  };
-
-
-  try {
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(novaConta)
-    });
-
-    if (!response.ok) throw new Error('Erro ao registrar a conta.');
-
-    alert('Conta registrada com sucesso!');
-  
-    limparFormulario();
-    resetPreview();
-  } catch (error) {
-    console.error('Erro:', error);
-  }
-}
-
-function limparFormulario() {
-  document.getElementById('nomeConta').value = '';
-  document.getElementById('saldo').value = '';
-  document.getElementById('descricaoConta').value = '';
-  document.getElementById('meta').value = '';
-  document.getElementById('tipo').value = '';
-  document.getElementById('detalhes').value = '';
-
-
-  document.querySelectorAll('input[name="id_icone"]').forEach(input => input.checked = false);
-  document.querySelectorAll('input[name="id_cor"]').forEach(input => input.checked = false);
-}
-
-function updatePreview() {
-  const iconPreview = document.getElementById("icon-preview");
-  const selectedIcon = document.querySelector('.icon-picker input:checked');
-  const selectedColor = document.querySelector('.color-picker input:checked');
-
-  if (selectedIcon) {
-    iconPreview.textContent = selectedIcon.value;
-  } else {
-    iconPreview.textContent = "";
-  }
-
-  if (selectedColor) {
-    const colorValue = selectedColor.value;
-    document.querySelector('.preview-box').style.backgroundColor = colorValue;
-  } else {
-    document.querySelector('.preview-box').style.backgroundColor = "#fff";
-  }
-}
-
-function resetPreview() {
-  const iconPreview = document.getElementById("icon-preview");
-  iconPreview.textContent = "";
-  document.querySelector('.preview-box').style.backgroundColor = "#fff";
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const iconInputs = document.querySelectorAll('.icon-picker input');
-  const colorInputs = document.querySelectorAll('.color-picker input');
-
-  iconInputs.forEach(input => {
-    input.addEventListener('change', updatePreview);
+      carregarContas();
+      carregarResumo();
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao salvar conta");
+    }
   });
-
-  colorInputs.forEach(input => {
-    input.addEventListener('change', updatePreview);
-  });
-
-
-  updatePreview();
-});
+}
