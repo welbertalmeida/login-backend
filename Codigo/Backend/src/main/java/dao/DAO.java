@@ -15,11 +15,11 @@ public class DAO {
     public boolean conectar() {
         String driverName = "org.postgresql.Driver";
         String serverName = "ti2-midas-db.postgres.database.azure.com";
-        String mydatabase = "db_midas"; 
+        String mydatabase = "midas_db"; 
         int porta = 5432;
 
         // 🔹 No Azure, o nome de usuário deve vir com o sufixo do servidor
-        String username = "admti2midas@ti2-midas-db";
+        String username = "admti2midas";
         String password = "ti2@midasdb";
 
         String url = "jdbc:postgresql://" + serverName + ":" + porta + "/" + mydatabase 
