@@ -18,7 +18,6 @@ public class DAO {
         String mydatabase = "midas_db"; 
         int porta = 5432;
 
-        // 🔹 No Azure, o nome de usuário deve vir com o sufixo do servidor
         String username = "admti2midas";
         String password = "ti2@midasdb";
 
