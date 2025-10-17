@@ -19,7 +19,7 @@ public class DAO {
         int porta = 5432;
 
         String username = "admti2midas";
-        String password = "ti2@midasdb";
+        String password = "";
 
         String url = "jdbc:postgresql://" + serverName + ":" + porta + "/" + mydatabase 
                    + "?sslmode=require";
