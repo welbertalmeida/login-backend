@@ -4,7 +4,6 @@ import java.sql.*;
 import java.security.*;
 import java.math.*;
 
-// Conexão com o banco de dados PostgreSQL no Azure
 public class DAO {
     protected Connection conexao;
 
@@ -19,7 +18,7 @@ public class DAO {
         int porta = 5432;
 
         String username = "admti2midas";
-        String password = "";
+        String password = "ti2@midasdb"; // Adicione sua senha
 
         String url = "jdbc:postgresql://" + serverName + ":" + porta + "/" + mydatabase 
                    + "?sslmode=require";
@@ -30,7 +29,7 @@ public class DAO {
             Class.forName(driverName);
             conexao = DriverManager.getConnection(url, username, password);
             status = (conexao != null);
-            System.out.println("✅ Conexão efetuada com sucesso no PostgreSQL Azure!");
+            System.out.println("Conexão efetuada com sucesso no PostgreSQL Azure!");
         } catch (ClassNotFoundException e) {
             System.err.println(" Driver PostgreSQL não encontrado: " + e.getMessage());
         } catch (SQLException e) {
@@ -47,7 +46,7 @@ public class DAO {
             if (conexao != null && !conexao.isClosed()) {
                 conexao.close();
                 status = true;
-                System.out.println("🔒 Conexão fechada com sucesso.");
+                System.out.println("Conexão fechada com sucesso.");
             }
         } catch (SQLException e) {
             System.err.println(" Erro ao fechar conexão: " + e.getMessage());

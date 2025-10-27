@@ -1,5 +1,8 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Objetivo {
     private int id;
     private String nome;
@@ -9,106 +12,48 @@ public class Objetivo {
     private String cor;
     private String descricao;
     private String icone;
+    private int idUsuario; // Novo campo
+    private List<Deposito> depositos;
 
-    // Construtor padrão
     public Objetivo() {
-        this.id = -1;
-        this.nome = "";
-        this.valor = 0.0;
-        this.valorInicial = 0.0;
-        this.data = "";
-        this.cor = "";
-        this.descricao = "";
-        this.icone = "";
-    }
-
-    // Construtor completo
-    public Objetivo(int id, String nome, double valor, double valorInicial, String data, String cor, String descricao, String icone) {
-        this.id = id;
-        this.nome = nome;
-        this.valor = valor;
-        this.valorInicial = valorInicial;
-        this.data = data;
-        this.cor = cor;
-        this.descricao = descricao;
-        this.icone = icone;
+        this.depositos = new ArrayList<>();
     }
 
     // Getters e Setters
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
 
-    public String getNome() {
-        return nome;
-    }
+    public double getValor() { return valor; }
+    public void setValor(double valor) { this.valor = valor; }
 
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
+    public double getValorInicial() { return valorInicial; }
+    public void setValorInicial(double valorInicial) { this.valorInicial = valorInicial; }
 
-    public double getValor() {
-        return valor;
-    }
+    public String getData() { return data; }
+    public void setData(String data) { this.data = data; }
 
-    public void setValor(double valor) {
-        this.valor = valor;
-    }
+    public String getCor() { return cor; }
+    public void setCor(String cor) { this.cor = cor; }
 
-    public double getValorInicial() {
-        return valorInicial;
-    }
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
 
-    public void setValorInicial(double valorInicial) {
-        this.valorInicial = valorInicial;
-    }
+    public String getIcone() { return icone; }
+    public void setIcone(String icone) { this.icone = icone; }
 
-    public String getData() {
-        return data;
-    }
+    public int getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }
 
-    public void setData(String data) {
-        this.data = data;
-    }
+    public List<Deposito> getDepositos() { return depositos; }
+    public void setDepositos(List<Deposito> depositos) { this.depositos = depositos; }
 
-    public String getCor() {
-        return cor;
-    }
-
-    public void setCor(String cor) {
-        this.cor = cor;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public String getIcone() {
-        return icone;
-    }
-
-    public void setIcone(String icone) {
-        this.icone = icone;
-    }
-
-    // toString()
-    @Override
-    public String toString() {
-        return "Objetivo [id=" + id
-                + ", nome=" + nome
-                + ", valor=" + valor
-                + ", valorInicial=" + valorInicial
-                + ", data=" + data
-                + ", cor=" + cor
-                + ", descricao=" + descricao
-                + ", icone=" + icone + "]";
+    public double getProgresso() {
+        if (valor > 0) {
+            return (valorInicial / valor) * 100;
+        }
+        return 0;
     }
 }
