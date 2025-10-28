@@ -1,6 +1,7 @@
 package app;
 
 import controller.ObjetivoController;
+import controller.TutorialController;
 
 import static spark.Spark.*;
 
@@ -14,9 +15,13 @@ public class Main {
         
         // Configurar controller da API
         ObjetivoController objetivoController = new ObjetivoController();
+        TutorialController tutorialController = new TutorialController();
         
         // Configurar rotas da API de objetivos
         objetivoController.configureRoutes();
+
+         // Configurar rotas da API de tutoriais
+        tutorialController.configureRoutes();
         
         // Rota de health check
         get("/health", (req, res) -> {
@@ -27,6 +32,8 @@ public class Main {
         get("/", (req, res) -> {
             return "{\"message\": \"API de Finanças - Use /objetivos para acessar os endpoints\"}";
         });
+
+
         
         System.out.println(" API Server is running at http://localhost:3003");
         System.out.println(" Endpoints disponíveis:");
