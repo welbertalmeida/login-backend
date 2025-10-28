@@ -165,5 +165,54 @@ public class ObjetivoController {
                 return "{\"error\": \"Erro ao adicionar depósito\"}";
             }
         });
+
+        // DELETE - Remover depósito de um objetivo
+        delete("/objetivos/:id/depositos/:depositoId", (req, res) -> {
+            try {
+                int objetivoId = Integer.parseInt(req.params(":id"));
+                int depositoId = Integer.parseInt(req.params(":depositoId"));
+                
+                // Primeiro buscar o objetivo
+                Objetivo objetivo = objetivoDAO.findById(objetivoId);
+                if (objetivo == null) {
+                    res.status(404);
+                    return "{\"error\": \"Objetivo não encontrado\"}";
+                }
+                
+                // Encontrar o depósito a ser removido
+                Deposito depositoRemovido = null;
+                for (Deposito deposito : objetivo.getDepositos()) {
+                    if (deposito.getId() == depositoId) {
+                        depositoRemovido = deposito;
+                        break;
+                    }
+                }
+                
+                if (depositoRemovido == null) {
+                    res.status(404);
+                    return "{\"error\": \"Depósito não encontrado\"}";
+                }
+                
+                // Atualizar o objetivo
+                objetivo.setValorInicial(objetivo.getValorInicial() - depositoRemovido.getValor());
+                objetivo.getDepositos().removeIf(d -> d.getId() == depositoId);
+                
+                boolean sucesso = objetivoDAO.update(objetivo);
+                
+                if (!sucesso) {
+                    res.status(500);
+                    return "{\"error\": \"Erro ao remover depósito\"}";
+                }
+                
+                return "{\"message\": \"Depósito removido com sucesso\"}";
+                
+            } catch (NumberFormatException e) {
+                res.status(400);
+                return "{\"error\": \"ID inválido\"}";
+            } catch (Exception e) {
+                res.status(500);
+                return "{\"error\": \"Erro ao remover depósito\"}";
+            }
+        });
     }
 }
