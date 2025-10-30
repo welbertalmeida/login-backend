@@ -2,6 +2,7 @@ package app;
 
 import controller.ObjetivoController;
 import controller.TutorialController;
+import controller.LancamentoController;
 
 import static spark.Spark.*;
 
@@ -16,12 +17,16 @@ public class Main {
         // Configurar controller da API
         ObjetivoController objetivoController = new ObjetivoController();
         TutorialController tutorialController = new TutorialController();
+        LancamentoController lancamentoController = new LancamentoController();
         
         // Configurar rotas da API de objetivos
         objetivoController.configureRoutes();
 
          // Configurar rotas da API de tutoriais
         tutorialController.configureRoutes();
+        
+        // Configurar rotas da API de lançamentos
+        lancamentoController.configureRoutes();
         
         // Rota de health check
         get("/health", (req, res) -> {

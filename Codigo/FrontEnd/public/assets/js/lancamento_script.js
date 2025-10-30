@@ -10,8 +10,8 @@ function carregarLancamentos() {
   const balancoMensalEl = document.getElementById("balancoMensal");
 
   Promise.all([
-    fetch("http://localhost:3001/lancamentos?tipo=receita").then(res => res.json()),
-    fetch("http://localhost:3001/lancamentos?tipo=despesa").then(res => res.json())
+    fetch("http://localhost:3003/lancamentos?tipo=receita").then(res => res.json()),
+    fetch("http://localhost:3003/lancamentos?tipo=despesa").then(res => res.json())
   ]).then(([receitas, despesas]) => {
     tbody.innerHTML = "";
 
@@ -61,7 +61,7 @@ function carregarLancamentos() {
 function excluirLancamento(id) {
   if (!confirm("Deseja realmente excluir este lançamento?")) return;
 
-  fetch(`http://localhost:3001/lancamentos/${id}`, {
+  fetch(`http://localhost:3003/lancamentos/${id}`, {
     method: "DELETE"
   })
     .then(response => {
