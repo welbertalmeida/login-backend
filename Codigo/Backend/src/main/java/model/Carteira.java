@@ -12,22 +12,12 @@ public class Carteira {
     private String detalhes;
     private String id_icone;
     private String id_cor;
+    private String idUsuario; // <- NOVO: corresponde a id_usuario no BD
 
-    // Construtor padrão
-    public Carteira() {
-        this.id = "";
-        this.nomeConta = "";
-        this.saldo = 0.0;
-        this.descricaoConta = "";
-        this.meta = 0.0;
-        this.tipo = "";
-        this.detalhes = "";
-        this.id_icone = "";
-        this.id_cor = "";
-    }
+    public Carteira() {}
 
-    // Construtor completo
-    public Carteira(String id, String nomeConta, double saldo, String descricaoConta, double meta, String tipo, String detalhes, String id_icone, String id_cor) {
+    public Carteira(String id, String nomeConta, double saldo, String descricaoConta, double meta,
+                    String tipo, String detalhes, String id_icone, String id_cor, String idUsuario) {
         this.id = id;
         this.nomeConta = nomeConta;
         this.saldo = saldo;
@@ -37,92 +27,51 @@ public class Carteira {
         this.detalhes = detalhes;
         this.id_icone = id_icone;
         this.id_cor = id_cor;
+        this.idUsuario = idUsuario;
     }
 
     // Getters e Setters
-    public String getId() {
-        return id;
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    public void setId(String id) {
-        this.id = id;
-    }
+    public String getNomeConta() { return nomeConta; }
+    public void setNomeConta(String nomeConta) { this.nomeConta = nomeConta; }
 
-    public String getNomeConta() {
-        return nomeConta;
-    }
+    public double getSaldo() { return saldo; }
+    public void setSaldo(double saldo) { this.saldo = saldo; }
 
-    public void setNomeConta(String nomeConta) {
-        this.nomeConta = nomeConta;
-    }
+    public String getDescricaoConta() { return descricaoConta; }
+    public void setDescricaoConta(String descricaoConta) { this.descricaoConta = descricaoConta; }
 
-    public double getSaldo() {
-        return saldo;
-    }
+    public double getMeta() { return meta; }
+    public void setMeta(double meta) { this.meta = meta; }
 
-    public void setSaldo(double saldo) {
-        this.saldo = saldo;
-    }
+    public String getTipo() { return tipo; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
 
-    public String getDescricaoConta() {
-        return descricaoConta;
-    }
+    public String getDetalhes() { return detalhes; }
+    public void setDetalhes(String detalhes) { this.detalhes = detalhes; }
 
-    public void setDescricaoConta(String descricaoConta) {
-        this.descricaoConta = descricaoConta;
-    }
+    public String getIdIcone() { return id_icone; }
+    public void setIdIcone(String id_icone) { this.id_icone = id_icone; }
 
-    public double getMeta() {
-        return meta;
-    }
+    public String getIdCor() { return id_cor; }
+    public void setIdCor(String id_cor) { this.id_cor = id_cor; }
 
-    public void setMeta(double meta) {
-        this.meta = meta;
-    }
+    public String getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(String idUsuario) { this.idUsuario = idUsuario; }
 
-    public String getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
-    }
-
-    public String getDetalhes() {
-        return detalhes;
-    }
-
-    public void setDetalhes(String detalhes) {
-        this.detalhes = detalhes;
-    }
-
-    public String getIdIcone() {
-        return id_icone;
-    }
-
-    public void setIdIcone(String id_icone) {
-        this.id_icone = id_icone;
-    }
-
-    public String getIdCor() {
-        return id_cor;
-    }
-
-    public void setIdCor(String id_cor) {
-        this.id_cor = id_cor;
-    }
-
-    // toString()
     @Override
     public String toString() {
-        return "Carteira [id=" + id 
-                + ", nomeConta=" + nomeConta 
-                + ", saldo=" + saldo 
-                + ", descricaoConta=" + descricaoConta 
-                + ", meta=" + meta 
-                + ", tipo=" + tipo 
-                + ", detalhes=" + detalhes 
-                + ", id_icone=" + id_icone 
-                + ", id_cor=" + id_cor + "]";
+        return "Carteira [id=" + id +
+                ", nomeConta=" + nomeConta +
+                ", saldo=" + saldo +
+                ", descricaoConta=" + descricaoConta +
+                ", meta=" + meta +
+                ", tipo=" + tipo +
+                ", detalhes=" + detalhes +
+                ", id_icone=" + id_icone +
+                ", id_cor=" + id_cor +
+                ", id_usuario=" + idUsuario + "]";
     }
 }
