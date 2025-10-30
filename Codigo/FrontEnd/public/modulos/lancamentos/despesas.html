@@ -152,7 +152,7 @@
       };
 
       try {
-        const response = await fetch('http://localhost:3001/lancamentos', {
+        const response = await fetch('http://localhost:3003/lancamentos', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(dados)
@@ -176,7 +176,7 @@
       const tbody = document.getElementById('despesasTableBody');
       const totalEl = document.getElementById('totalDespesas');
 
-      const response = await fetch('http://localhost:3001/lancamentos?tipo=despesa');
+      const response = await fetch('http://localhost:3003/lancamentos?tipo=despesa');
       const despesas = await response.json();
 
       tbody.innerHTML = '';
@@ -207,7 +207,7 @@
     async function excluirDespesa(id) {
       if (!confirm('Deseja excluir esta despesa?')) return;
 
-      await fetch(`http://localhost:3001/lancamentos/${id}`, { method: 'DELETE' });
+      await fetch(`http://localhost:3003/lancamentos/${id}`, { method: 'DELETE' });
       carregarDespesas();
     }
 
