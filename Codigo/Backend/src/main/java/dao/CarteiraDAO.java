@@ -193,4 +193,47 @@ public class CarteiraDAO extends DAO {
         }
         return status;
     }
+
+    // ====== LISTAR POR USUÁRIO ======
+    public List<Carteira> listarPorUsuario(String idUsuario) {
+        List<Carteira> carteiras = new ArrayList<>();
+        String sql = "SELECT * FROM carteiras WHERE id_usuario = ? ORDER BY nomeConta ASC, id ASC";
+        try (PreparedStatement pst = conexao.prepareStatement(sql)) {
+            pst.setString(1, idUsuario);
+            try (ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    Carteira c = new Carteira(
+                        rs.getString("id"),
+                        rs.getString("nomeConta"),
+                        rs.getDouble("saldo"),
+                        rs.getString("descricaoConta"),
+                        rs.getObject("meta") == null ? 0 : rs.getDouble("meta"),
+                        rs.getString("tipo"),
+                        rs.getString("detalhes"),
+                        rs.getString("id_icone"),
+                        rs.getString("id_cor"),
+                        rs.getString("id_usuario")
+                    );
+                    carteiras.add(c);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erro listando carteiras por usuário: " + e.getMessage());
+        }
+        return carteiras;
+    }
+
+    // ====== INSERIR (retorna a carteira salva) ======
+    public Carteira inserir(Carteira carteira) {
+        boolean ok = insert(carteira);
+        if (!ok) return null;
+        // retorna o registro completo do BD (com defaults etc.)
+        return get(carteira.getId());
+    }
+
+    // ====== ATUALIZAR (com id no path) ======
+    public boolean atualizar(String id, Carteira carteira) {
+        carteira.setId(id);
+        return update(carteira);
+    }
 }

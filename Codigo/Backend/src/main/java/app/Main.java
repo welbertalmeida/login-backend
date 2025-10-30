@@ -4,6 +4,7 @@ import controller.ObjetivoController;
 import controller.TutorialController;
 import controller.LancamentoController;
 import controller.CalendarioController;
+import controller.CarteiraController;
 
 import static spark.Spark.*;
 
@@ -20,6 +21,7 @@ public class Main {
         TutorialController tutorialController = new TutorialController();
         LancamentoController lancamentoController = new LancamentoController();
         CalendarioController calendarioController = new CalendarioController(); 
+        CarteiraController carteiraController = new CarteiraController();
         
         // Configurar rotas da API de objetivos
         objetivoController.configureRoutes();
@@ -32,6 +34,8 @@ public class Main {
 
         // Configurar rotas da API de calendário
         calendarioController.configureRoutes(); 
+        // Configurar rotas da API de carteiras
+        carteiraController.configureRoutes();
         
         // Rota de health check
         get("/health", (req, res) -> {
