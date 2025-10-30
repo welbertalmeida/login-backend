@@ -1,7 +1,7 @@
 // ============================
 // Variáveis globais
 // ============================
-const API_URL = 'http://localhost:3001/lembretes';
+const API_URL = 'http://localhost:3003/calendario';
 
 const modalOverlay = document.getElementById('modalOverlay'); // Modal de criação
 const formLembrete = document.getElementById('formLembrete');
@@ -13,7 +13,7 @@ const mesAnoDiv = document.getElementById('mesAno');
 
 let dataAtual = dayjs();
 let dataSelecionada = null;
-let lembreteSelecionado = null;
+let eventoSelecionado = null;
 
 // ============================
 // Abrir/fechar modal de criação
@@ -33,15 +33,15 @@ function fecharModal() {
 }
 
 // ============================
-// Buscar lembretes no servidor
+// Buscar eventos no servidor
 // ============================
-async function buscarLembretes() {
+async function buscarEventos() {
   try {
     const resp = await fetch(API_URL);
-    if (!resp.ok) throw new Error('Erro ao buscar lembretes');
+    if (!resp.ok) throw new Error('Erro ao buscar eventos');
     return await resp.json();
   } catch (err) {
-    console.error('Falha ao buscar lembretes:', err);
+    console.error('Falha ao buscar eventos:', err);
     return [];
   }
 }
@@ -52,7 +52,7 @@ async function buscarLembretes() {
 async function gerarCalendario() {
   const mesAtual = dataAtual.month();
   const anoAtual = dataAtual.year();
-  const lembretes = await buscarLembretes();
+  const eventos = await buscarEventos();
 
   const primeiroDiaSemana = dayjs(new Date(anoAtual, mesAtual, 1)).day();
   const ultimoDia = dayjs(new Date(anoAtual, mesAtual + 1, 0)).date();
@@ -71,17 +71,17 @@ async function gerarCalendario() {
     const dateISO = dayjs(new Date(anoAtual, mesAtual, dia)).format('YYYY-MM-DD');
     const hojeISO = dayjs().format('YYYY-MM-DD');
 
-    // Filtrar lembretes do dia
-    const lembretesDoDia = lembretes.filter(l => l.data === dateISO);
+    // Filtrar eventos do dia
+    const eventosDoDia = eventos.filter(e => e.data === dateISO);
 
-    // Definir a cor do quadrado baseado nos lembretes
-    let corDia = 'bg-gray-50'; // padrão sem lembrete
-    if (lembretesDoDia.length > 0) {
-      const todosPagos = lembretesDoDia.every(l => l.status === true);
-      const algumPendente = lembretesDoDia.some(l => l.status === false);
+    // Definir a cor do quadrado baseado nos eventos
+    let corDia = 'bg-gray-50'; // padrão sem evento
+    if (eventosDoDia.length > 0) {
+      const todosConcluidos = eventosDoDia.every(e => e.concluido === true);
+      const algumPendente = eventosDoDia.some(e => e.concluido === false);
 
-      if (todosPagos) {
-        corDia = 'bg-green-200'; // todos pagos
+      if (todosConcluidos) {
+        corDia = 'bg-green-200'; // todos concluídos
       } else if (algumPendente) {
         corDia = 'bg-red-200'; // algum pendente
       }
@@ -100,29 +100,31 @@ async function gerarCalendario() {
     numero.textContent = dia;
     divDia.appendChild(numero);
 
-    // Adiciona títulos dos lembretes (opcional, pequenos textos dentro do quadrado)
-    if (lembretesDoDia.length > 0) {
-      const lembContainer = document.createElement('div');
-      lembContainer.className = 'mt-2 space-y-1 text-left';
+    // Adiciona títulos dos eventos (opcional, pequenos textos dentro do quadrado)
+    if (eventosDoDia.length > 0) {
+      const eventosContainer = document.createElement('div');
+      eventosContainer.className = 'mt-2 space-y-1 text-left';
 
-      lembretesDoDia.forEach(l => {
+      eventosDoDia.forEach(evento => {
         const item = document.createElement('div');
-        item.className = 'text-xs truncate cursor-pointer text-gray-900 font-medium';
-        item.textContent = l.titulo;
+        item.className = `text-xs truncate cursor-pointer text-gray-900 font-medium ${
+          evento.concluido ? 'line-through opacity-70' : ''
+        }`;
+        item.textContent = evento.titulo;
 
-        // Clique no lembrete abre modal de detalhes
+        // Clique no evento abre modal de detalhes
         item.addEventListener('click', (ev) => {
           ev.stopPropagation();
-          abrirModalDetalhes(l);
+          abrirModalDetalhes(evento);
         });
 
-        lembContainer.appendChild(item);
+        eventosContainer.appendChild(item);
       });
 
-      divDia.appendChild(lembContainer);
+      divDia.appendChild(eventosContainer);
     }
 
-    // Clique no quadrado abre modal para criar novo lembrete
+    // Clique no quadrado abre modal para criar novo evento
     divDia.addEventListener('click', () => abrirModal(dateISO));
 
     calendarioDiv.appendChild(divDia);
@@ -132,22 +134,34 @@ async function gerarCalendario() {
 // ============================
 // Modal de detalhes
 // ============================
-function abrirModalDetalhes(lembrete) {
-  lembreteSelecionado = lembrete;
+function abrirModalDetalhes(evento) {
+  eventoSelecionado = evento;
 
   detalhesContent.innerHTML = `
-    <h2 class="text-xl font-bold mb-4">Detalhes do Lembrete</h2>
-    <p><strong>Nome:</strong> ${lembrete.titulo}</p>
-    <p><strong>Descrição:</strong> ${lembrete.descricao}</p>
-    <p><strong>Valor:</strong> R$${(lembrete.valor || 0).toFixed(2)}</p>
-    <p><strong>Data:</strong> ${dayjs(lembrete.data).format('DD/MM/YYYY')}</p>
-    <p><strong>Pago:</strong> ${lembrete.status ? 'Sim' : 'Não'}</p>
-    <p><strong>Frequência:</strong> ${lembrete.frequencia}</p>
+    <h2 class="text-xl font-bold mb-4">Detalhes do Evento</h2>
+    <p><strong>Título:</strong> ${evento.titulo}</p>
+    <p><strong>Descrição:</strong> ${evento.descricao || 'Nenhuma descrição'}</p>
+    <p><strong>Data:</strong> ${dayjs(evento.data).format('DD/MM/YYYY')}</p>
+    <p><strong>Tipo:</strong> ${evento.tipo}</p>
+    <p><strong>Concluído:</strong> ${evento.concluido ? 'Sim' : 'Não'}</p>
+    ${evento.cor ? `<p><strong>Cor:</strong> <span style="color: ${evento.cor}">${evento.cor}</span></p>` : ''}
+    ${evento.localizacao ? `<p><strong>Localização:</strong> ${evento.localizacao}</p>` : ''}
     <div class="mt-4 flex space-x-2">
-      <button onclick="excluirLembrete(${lembrete.id})"
+      <button onclick="excluirEvento(${evento.id})"
         class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition">
         Excluir
       </button>
+      ${!evento.concluido ? `
+        <button onclick="marcarConcluido(${evento.id})"
+          class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
+          Marcar como Concluído
+        </button>
+      ` : `
+        <button onclick="desfazerConclusao(${evento.id})"
+          class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 transition">
+          Desfazer Conclusão
+        </button>
+      `}
       <button onclick="fecharModalDetalhes()"
         class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500 transition">
         Fechar
@@ -163,58 +177,99 @@ function fecharModalDetalhes() {
   modalDetalhes.classList.remove('show');
   modalDetalhes.classList.add('hidden');
   detalhesContent.innerHTML = '';
-  lembreteSelecionado = null;
+  eventoSelecionado = null;
 }
 
 // ============================
-// Excluir lembrete
+// Excluir evento
 // ============================
-async function excluirLembrete(id) {
-  if (!confirm('Tem certeza que deseja excluir este lembrete?')) return;
+async function excluirEvento(id) {
+  if (!confirm('Tem certeza que deseja excluir este evento?')) return;
 
   try {
     const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-    if (!response.ok) throw new Error('Erro ao excluir lembrete');
+    if (!response.ok) throw new Error('Erro ao excluir evento');
 
-    alert('Lembrete excluído com sucesso!');
+    alert('Evento excluído com sucesso!');
     fecharModalDetalhes();
     gerarCalendario();
   } catch (erro) {
-    console.error('Erro ao excluir lembrete:', erro);
-    alert('Não foi possível excluir o lembrete.');
+    console.error('Erro ao excluir evento:', erro);
+    alert('Não foi possível excluir o evento.');
   }
 }
 
 // ============================
-// Salvar novo lembrete
+// Marcar evento como concluído
+// ============================
+async function marcarConcluido(id) {
+  try {
+    const response = await fetch(`${API_URL}/${id}/concluir`, { 
+      method: 'PUT' 
+    });
+    
+    if (!response.ok) throw new Error('Erro ao marcar como concluído');
+
+    alert('Evento marcado como concluído!');
+    fecharModalDetalhes();
+    gerarCalendario();
+  } catch (erro) {
+    console.error('Erro ao marcar como concluído:', erro);
+    alert('Não foi possível marcar o evento como concluído.');
+  }
+}
+
+// ============================
+// Desfazer conclusão do evento
+// ============================
+async function desfazerConclusao(id) {
+  try {
+    const response = await fetch(`${API_URL}/${id}/desfazer-conclusao`, { 
+      method: 'PUT' 
+    });
+    
+    if (!response.ok) throw new Error('Erro ao desfazer conclusão');
+
+    alert('Conclusão desfeita!');
+    fecharModalDetalhes();
+    gerarCalendario();
+  } catch (erro) {
+    console.error('Erro ao desfazer conclusão:', erro);
+    alert('Não foi possível desfazer a conclusão do evento.');
+  }
+}
+
+// ============================
+// Salvar novo evento
 // ============================
 formLembrete.addEventListener('submit', async (event) => {
   event.preventDefault();
 
-  const dadosLembrete = {
+  const dadosEvento = {
     titulo: document.getElementById('titulo').value,
     descricao: document.getElementById('descricao').value,
-    valor: parseFloat(document.getElementById('valor').value),
     data: dataSelecionada,
-    status: document.getElementById('status').checked, // true ou false
-    frequencia: document.getElementById('frequencia').value
+    tipo: document.getElementById('tipo').value,
+    concluido: document.getElementById('concluido').checked,
+    cor: document.getElementById('cor').value,
+    localizacao: document.getElementById('localizacao').value
   };
 
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dadosLembrete),
+      body: JSON.stringify(dadosEvento),
     });
 
     if (!response.ok) throw new Error('Erro ao salvar no servidor');
 
-    alert('Lembrete salvo com sucesso!');
+    alert('Evento salvo com sucesso!');
     fecharModal();
     gerarCalendario();
   } catch (erro) {
-    console.error('Erro ao salvar lembrete:', erro);
-    alert('Falha ao salvar o lembrete.');
+    console.error('Erro ao salvar evento:', erro);
+    alert('Falha ao salvar o evento.');
   }
 });
 
@@ -224,6 +279,20 @@ formLembrete.addEventListener('submit', async (event) => {
 function mudarMes(incremento) {
   dataAtual = dataAtual.add(incremento, 'month');
   gerarCalendario();
+}
+
+// ============================
+// Buscar eventos por mês (otimização)
+// ============================
+async function buscarEventosPorMes(ano, mes) {
+  try {
+    const resp = await fetch(`${API_URL}/mes/${ano}/${mes + 1}`);
+    if (!resp.ok) throw new Error('Erro ao buscar eventos do mês');
+    return await resp.json();
+  } catch (err) {
+    console.error('Falha ao buscar eventos do mês:', err);
+    return [];
+  }
 }
 
 // ============================
