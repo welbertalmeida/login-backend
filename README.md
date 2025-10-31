@@ -77,7 +77,7 @@ Midas/
     ├── index.js
     ├── package.json
     └── package-lock.json
-
+```
 ---
 
 ## 🚀 Instruções de Utilização  
