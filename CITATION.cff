@@ -1,31 +1,29 @@
 cff-version: 1.0.1
-message: Please cite this software using these metadata.
-title: 
+message: "Please cite this software using these metadata."
+title: "Midas - Organização Financeira Inteligente"
 authors:
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names:
-  - name-suffix: Professor
-    affiliation: PUC Minas
-    family-names: 
-    given-names: 
-  - name-suffix: Professor
-    affiliation: PUC Minas
-    family-names: 
-    given-names: 
+  - family-names: "Maia"
+    given-names: "Pedro Henrique Cardoso"
+  - family-names: "Silva"
+    given-names: "Rondinelly Martins"
+  - family-names: "Nogueira"
+    given-names: "Tiago Santos"
+  - family-names: "Almeida"
+    given-names: "Welbert Junio Afonso de"
+  - name-suffix: "Professor"
+    affiliation: "PUC Minas"
+    family-names: "Capanema"
+    given-names: "Daniel de Oliveira"
+  - name-suffix: "Professor"
+    affiliation: "PUC Minas"
+    family-names: "Rodrigues"
+    given-names: "Cristiano Neves"
 keywords:
-  - 
-  - 
-repository-code: 
-license: CC-BY-4.0
-version: 1.0.0
-date-released: 2022-07-14
+  - "finanças pessoais"
+  - "educação financeira"
+  - "organização financeira"
+  - "aplicativo inteligente"
+repository-code: "https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-ti2-2025-2-g18-midas"
+license: "CC-BY-4.0"
+version: "1.0.0"
+date-released: "2025-10-30"
