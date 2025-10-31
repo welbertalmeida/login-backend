@@ -37,8 +37,7 @@ O diferencial do Midas está em sua **interface simples**, **alertas preditivos*
 
 ## 🧩 Estrutura do Projeto  
 
-
-
+```
 app/
 ├── Main.java                  # Configuração principal da API
 ├── controller/
@@ -55,7 +54,7 @@ app/
 └── database/
     └── ConnectionFactory.java
 
-
+```
 
 ---
 
