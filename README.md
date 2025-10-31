@@ -38,23 +38,45 @@ O diferencial do Midas está em sua **interface simples**, **alertas preditivos*
 ## 🧩 Estrutura do Projeto  
 
 ```
-app/
-├── Main.java                  # Configuração principal da API
-├── controller/
-│   ├── ObjetivoController.java
-│   ├── TutorialController.java
-│   ├── LancamentoController.java
-│   ├── CalendarioController.java
-│   └── CarteiraController.java
-├── model/
-│   ├── Carteira.java
-│   ├── Objetivo.java
-│   ├── Lancamento.java
-│   └── Usuario.java
-└── database/
-    └── ConnectionFactory.java
-
-```
+Midas/
+├── Backend/
+│   ├── src/
+│   │   └── main/
+│   │       └── java/
+│   │           ├── app/
+│   │           │   └── Main.java
+│   │           ├── controller/
+│   │           │   ├── ObjetivoController.java
+│   │           │   ├── CarteiraController.java
+│   │           │   ├── LancamentoController.java
+│   │           │   ├── CalendarioController.java
+│   │           │   ├── StaticController.java
+│   │           │   └── TutorialController.java
+│   │           ├── dao/
+│   │           │   ├── DAO.java
+│   │           │   ├── CarteiraDAO.java
+│   │           │   ├── LancamentoDAO.java
+│   │           │   ├── ObjetivoDAO.java
+│   │           │   ├── TutorialDAO.java
+│   │           │   └── CalendarioDAO.java
+│   │           └── model/
+│   │               ├── Carteira.java
+│   │               ├── Lancamento.java
+│   │               ├── Objetivo.java
+│   │               ├── Tutorial.java
+│   │               ├── Calendario.java
+│   │               └── Deposito.java
+│   ├── DB/
+│   │   └── db_midas.sql
+│   └── pom.xml
+│
+└── FrontEnd/
+    ├── db/
+    │   └── db.json
+    ├── public/
+    ├── index.js
+    ├── package.json
+    └── package-lock.json
 
 ---
 
