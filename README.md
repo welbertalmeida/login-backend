@@ -103,16 +103,22 @@ Antes de executar o projeto, verifique se você possui:
 ## 💡 Funcionalidades
 
    **Cadastro de Carteiras:** controle de finanças pessoais, familiares e profissionais
+   
 ✅ **Criação de Metas e Objetivos:** defina valores e prazos de forma prática
+
 ✅ **Lembretes Automáticos:** notificações de contas e vencimentos
+
 ✅ **Relatórios Inteligentes:** visão clara de receitas e despesas
+
    **IA Integrada:** leitura de recibos e comprovantes via Azure AI (ainda não integrado)
+   
 ✅ **Alertas Preditivos:** avisos de estouro de orçamento e caixa negativo
 
 ---
 
 ## 🧠 Próximos Passos
 
+* 🤖 Azure AI Custom Vision (reconhecimento inteligente de imagens)  
 * 🔐 Implementar autenticação de usuários
 * 📱 Criar interface web responsiva
 * 📊 Adicionar gráficos e dashboards financeiros
