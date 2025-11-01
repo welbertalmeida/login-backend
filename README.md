@@ -129,7 +129,7 @@ Antes de executar o projeto, verifique se você possui:
 
 ✅ **Lembretes Automáticos:** notificações de contas e vencimentos
 
-✅ **Relatórios Inteligentes:** visão clara de receitas e despesas
+   **Relatórios Inteligentes:** visão clara de receitas e despesas    (ainda não integrado)
 
    **IA Integrada:** leitura de recibos e comprovantes via Azure AI (ainda não integrado)
    
