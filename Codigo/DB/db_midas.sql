@@ -44,7 +44,8 @@ CREATE TABLE lancamentos (
     status BOOLEAN,
     tipo VARCHAR(20) CHECK (tipo IN ('receita','despesa')),
     data DATE,
-    FOREIGN KEY (id_carteira) REFERENCES carteiras(id)
+    FOREIGN KEY (id_carteira) REFERENCES carteiras(id),
+    depositos_objetivos NUMERIC(15,2)
 );
 
 CREATE TABLE objetivos (
@@ -58,12 +59,6 @@ CREATE TABLE objetivos (
     icone VARCHAR(100)
 );
 
-CREATE TABLE depositos (
-    id BIGINT PRIMARY KEY,
-    valor NUMERIC(15,2) NOT NULL,
-    data DATE,
-    id_objetivo INT REFERENCES objetivos(id)
-);
 
 CREATE TABLE tipos_de_objetivos (
     id VARCHAR PRIMARY KEY,

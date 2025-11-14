@@ -8,26 +8,44 @@ public class Calendario {
     private String titulo;
     private String descricao;
     private LocalDate data;
-    private LocalDateTime dataHora; // Para eventos com horário específico
-    private String tipo; // "lembrete", "evento", "meta", "reuniao"
-    private boolean concluido;
-    private String cor; // Cor para identificação visual
-    private String localizacao; // Local do evento (opcional)
+    private LocalDateTime dataHora;
+    private String tipo;
+    private boolean concluido; // CORRIGIDO: concluido (sem 'd')
+    private String cor;
+    private String localizacao;
+    private String prioridade;
+    private boolean notificar;
+    private LocalDateTime dataNotificacao;
+    private String repeticao;
+    private LocalDate dataFim;
+    private int usuarioId;
+    private LocalDateTime dataCriacao;
+    private LocalDateTime dataAtualizacao;
 
-    // Construtores
-    public Calendario() {}
+    public Calendario() {
+    }
 
-    public Calendario(String titulo, String descricao, LocalDate data, String tipo) {
+    public Calendario(int id, String titulo, String descricao, LocalDate data, LocalDateTime dataHora, 
+                     String tipo, boolean concluido, String cor, String localizacao, String prioridade,
+                     boolean notificar, LocalDateTime dataNotificacao, String repeticao, LocalDate dataFim,
+                     int usuarioId, LocalDateTime dataCriacao, LocalDateTime dataAtualizacao) {
+        this.id = id;
         this.titulo = titulo;
         this.descricao = descricao;
         this.data = data;
+        this.dataHora = dataHora;
         this.tipo = tipo;
-        this.concluido = false;
-    }
-
-    public Calendario(String titulo, String descricao, LocalDate data, String tipo, String cor) {
-        this(titulo, descricao, data, tipo);
+        this.concluido = concluido; // CORRIGIDO
         this.cor = cor;
+        this.localizacao = localizacao;
+        this.prioridade = prioridade;
+        this.notificar = notificar;
+        this.dataNotificacao = dataNotificacao;
+        this.repeticao = repeticao;
+        this.dataFim = dataFim;
+        this.usuarioId = usuarioId;
+        this.dataCriacao = dataCriacao;
+        this.dataAtualizacao = dataAtualizacao;
     }
 
     // Getters e Setters
@@ -35,35 +53,21 @@ public class Calendario {
     public void setId(int id) { this.id = id; }
 
     public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { 
-        if (titulo == null || titulo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Título é obrigatório");
-        }
-        this.titulo = titulo; 
-    }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
 
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
 
     public LocalDate getData() { return data; }
-    public void setData(LocalDate data) { 
-        if (data == null) {
-            throw new IllegalArgumentException("Data é obrigatória");
-        }
-        this.data = data; 
-    }
+    public void setData(LocalDate data) { this.data = data; }
 
     public LocalDateTime getDataHora() { return dataHora; }
     public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
 
     public String getTipo() { return tipo; }
-    public void setTipo(String tipo) { 
-        if (tipo == null || tipo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Tipo é obrigatório");
-        }
-        this.tipo = tipo; 
-    }
+    public void setTipo(String tipo) { this.tipo = tipo; }
 
+    // CORRIGIDO: concluido (sem 'd')
     public boolean isConcluido() { return concluido; }
     public void setConcluido(boolean concluido) { this.concluido = concluido; }
 
@@ -73,34 +77,27 @@ public class Calendario {
     public String getLocalizacao() { return localizacao; }
     public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }
 
-    // Métodos úteis
-    public boolean isEventoPassado() {
-        return data.isBefore(LocalDate.now());
-    }
+    public String getPrioridade() { return prioridade; }
+    public void setPrioridade(String prioridade) { this.prioridade = prioridade; }
 
-    public boolean isEventoHoje() {
-        return data.isEqual(LocalDate.now());
-    }
+    public boolean isNotificar() { return notificar; }
+    public void setNotificar(boolean notificar) { this.notificar = notificar; }
 
-    public boolean isEventoFuturo() {
-        return data.isAfter(LocalDate.now());
-    }
+    public LocalDateTime getDataNotificacao() { return dataNotificacao; }
+    public void setDataNotificacao(LocalDateTime dataNotificacao) { this.dataNotificacao = dataNotificacao; }
 
-    @Override
-    public String toString() {
-        return "Calendario{" +
-                "id=" + id +
-                ", titulo='" + titulo + '\'' +
-                ", data=" + data +
-                ", tipo='" + tipo + '\'' +
-                ", concluido=" + concluido +
-                '}';
-    }
+    public String getRepeticao() { return repeticao; }
+    public void setRepeticao(String repeticao) { this.repeticao = repeticao; }
 
-    // Método para validar os dados
-    public boolean isValid() {
-        return titulo != null && !titulo.trim().isEmpty() &&
-               data != null &&
-               tipo != null && !tipo.trim().isEmpty();
-    }
+    public LocalDate getDataFim() { return dataFim; }
+    public void setDataFim(LocalDate dataFim) { this.dataFim = dataFim; }
+
+    public int getUsuarioId() { return usuarioId; }
+    public void setUsuarioId(int usuarioId) { this.usuarioId = usuarioId; }
+
+    public LocalDateTime getDataCriacao() { return dataCriacao; }
+    public void setDataCriacao(LocalDateTime dataCriacao) { this.dataCriacao = dataCriacao; }
+
+    public LocalDateTime getDataAtualizacao() { return dataAtualizacao; }
+    public void setDataAtualizacao(LocalDateTime dataAtualizacao) { this.dataAtualizacao = dataAtualizacao; }
 }

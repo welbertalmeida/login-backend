@@ -3,9 +3,9 @@
 // ============================
 const API_URL = 'http://localhost:3003/calendario';
 
-const modalOverlay = document.getElementById('modalOverlay'); // Modal de criação
+const modalOverlay = document.getElementById('modalOverlay');
 const formLembrete = document.getElementById('formLembrete');
-const modalDetalhes = document.getElementById('modalDetalhesOverlay'); // Modal de detalhes
+const modalDetalhes = document.getElementById('modalDetalhesOverlay');
 const detalhesContent = document.getElementById('modalDetalhesContent');
 
 const calendarioDiv = document.getElementById('calendario');
@@ -33,15 +33,15 @@ function fecharModal() {
 }
 
 // ============================
-// Buscar eventos no servidor
+// Buscar eventos por mês (otimizado)
 // ============================
-async function buscarEventos() {
+async function buscarEventosPorMes(ano, mes) {
   try {
-    const resp = await fetch(API_URL);
-    if (!resp.ok) throw new Error('Erro ao buscar eventos');
+    const resp = await fetch(`${API_URL}/mes/${ano}/${mes}`);
+    if (!resp.ok) throw new Error('Erro ao buscar eventos do mês');
     return await resp.json();
   } catch (err) {
-    console.error('Falha ao buscar eventos:', err);
+    console.error('Falha ao buscar eventos do mês:', err);
     return [];
   }
 }
@@ -52,7 +52,9 @@ async function buscarEventos() {
 async function gerarCalendario() {
   const mesAtual = dataAtual.month();
   const anoAtual = dataAtual.year();
-  const eventos = await buscarEventos();
+  
+  // Buscar eventos apenas do mês atual para otimização
+  const eventos = await buscarEventosPorMes(anoAtual, mesAtual + 1);
 
   const primeiroDiaSemana = dayjs(new Date(anoAtual, mesAtual, 1)).day();
   const ultimoDia = dayjs(new Date(anoAtual, mesAtual + 1, 0)).date();
@@ -77,8 +79,8 @@ async function gerarCalendario() {
     // Definir a cor do quadrado baseado nos eventos
     let corDia = 'bg-gray-50'; // padrão sem evento
     if (eventosDoDia.length > 0) {
-      const todosConcluidos = eventosDoDia.every(e => e.concluido === true);
-      const algumPendente = eventosDoDia.some(e => e.concluido === false);
+      const todosConcluidos = eventosDoDia.every(e => e.concludo === true);
+      const algumPendente = eventosDoDia.some(e => e.concludo === false);
 
       if (todosConcluidos) {
         corDia = 'bg-green-200'; // todos concluídos
@@ -100,7 +102,7 @@ async function gerarCalendario() {
     numero.textContent = dia;
     divDia.appendChild(numero);
 
-    // Adiciona títulos dos eventos (opcional, pequenos textos dentro do quadrado)
+    // Adiciona títulos dos eventos
     if (eventosDoDia.length > 0) {
       const eventosContainer = document.createElement('div');
       eventosContainer.className = 'mt-2 space-y-1 text-left';
@@ -108,7 +110,7 @@ async function gerarCalendario() {
       eventosDoDia.forEach(evento => {
         const item = document.createElement('div');
         item.className = `text-xs truncate cursor-pointer text-gray-900 font-medium ${
-          evento.concluido ? 'line-through opacity-70' : ''
+          evento.concludo ? 'line-through opacity-70' : ''
         }`;
         item.textContent = evento.titulo;
 
@@ -143,15 +145,16 @@ function abrirModalDetalhes(evento) {
     <p><strong>Descrição:</strong> ${evento.descricao || 'Nenhuma descrição'}</p>
     <p><strong>Data:</strong> ${dayjs(evento.data).format('DD/MM/YYYY')}</p>
     <p><strong>Tipo:</strong> ${evento.tipo}</p>
-    <p><strong>Concluído:</strong> ${evento.concluido ? 'Sim' : 'Não'}</p>
+    <p><strong>Concluído:</strong> ${evento.concludo ? 'Sim' : 'Não'}</p>
     ${evento.cor ? `<p><strong>Cor:</strong> <span style="color: ${evento.cor}">${evento.cor}</span></p>` : ''}
     ${evento.localizacao ? `<p><strong>Localização:</strong> ${evento.localizacao}</p>` : ''}
+    ${evento.prioridade ? `<p><strong>Prioridade:</strong> ${evento.prioridade}</p>` : ''}
     <div class="mt-4 flex space-x-2">
       <button onclick="excluirEvento(${evento.id})"
         class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition">
         Excluir
       </button>
-      ${!evento.concluido ? `
+      ${!evento.concludo ? `
         <button onclick="marcarConcluido(${evento.id})"
           class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
           Marcar como Concluído
@@ -250,26 +253,42 @@ formLembrete.addEventListener('submit', async (event) => {
     descricao: document.getElementById('descricao').value,
     data: dataSelecionada,
     tipo: document.getElementById('tipo').value,
-    concluido: document.getElementById('concluido').checked,
+    concluido: document.getElementById('concluido').checked, // CORRIGIDO: concluido
     cor: document.getElementById('cor').value,
-    localizacao: document.getElementById('localizacao').value
+    localizacao: document.getElementById('localizacao').value,
+    prioridade: "media",
+    notificar: false,
+    usuarioId: 1
   };
+
+  console.log('Enviando dados:', dadosEvento);
 
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify(dadosEvento),
     });
 
-    if (!response.ok) throw new Error('Erro ao salvar no servidor');
+    const responseText = await response.text();
+    console.log('Resposta completa:', responseText);
 
+    if (!response.ok) {
+      throw new Error(`Erro ${response.status}: ${responseText}`);
+    }
+
+    const result = JSON.parse(responseText);
+    console.log('Evento salvo com sucesso:', result);
+    
     alert('Evento salvo com sucesso!');
     fecharModal();
     gerarCalendario();
+    
   } catch (erro) {
-    console.error('Erro ao salvar evento:', erro);
-    alert('Falha ao salvar o evento.');
+    console.error('Erro detalhado:', erro);
+    alert('Erro ao salvar evento: ' + erro.message);
   }
 });
 
@@ -279,20 +298,6 @@ formLembrete.addEventListener('submit', async (event) => {
 function mudarMes(incremento) {
   dataAtual = dataAtual.add(incremento, 'month');
   gerarCalendario();
-}
-
-// ============================
-// Buscar eventos por mês (otimização)
-// ============================
-async function buscarEventosPorMes(ano, mes) {
-  try {
-    const resp = await fetch(`${API_URL}/mes/${ano}/${mes + 1}`);
-    if (!resp.ok) throw new Error('Erro ao buscar eventos do mês');
-    return await resp.json();
-  } catch (err) {
-    console.error('Falha ao buscar eventos do mês:', err);
-    return [];
-  }
 }
 
 // ============================

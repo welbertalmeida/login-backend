@@ -1,325 +1,218 @@
 package controller;
 
-import dao.CalendarioDAO;
-import model.Calendario;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import model.Calendario;
+import dao.CalendarioDAO;
+import spark.Route;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import static spark.Spark.*;
 
-import java.time.LocalDate;
-import java.util.List;
-
-public class CalendarioController {  
-    private final CalendarioDAO calendarioDAO;
-    private final Gson gson;
+public class CalendarioController {
+    private CalendarioDAO calendarioDAO;
+    private Gson gson;
 
     public CalendarioController() {
         this.calendarioDAO = new CalendarioDAO();
+        
+        // Configurar Gson para lidar com LocalDate e LocalDateTime
         this.gson = new GsonBuilder()
-            .setPrettyPrinting()
+            .registerTypeAdapter(LocalDate.class, new com.google.gson.JsonSerializer<LocalDate>() {
+                @Override
+                public com.google.gson.JsonElement serialize(LocalDate date, java.lang.reflect.Type type,
+                        com.google.gson.JsonSerializationContext context) {
+                    return new com.google.gson.JsonPrimitive(date.format(DateTimeFormatter.ISO_LOCAL_DATE));
+                }
+            })
+            .registerTypeAdapter(LocalDateTime.class, new com.google.gson.JsonSerializer<LocalDateTime>() {
+                @Override
+                public com.google.gson.JsonElement serialize(LocalDateTime dateTime, java.lang.reflect.Type type,
+                        com.google.gson.JsonSerializationContext context) {
+                    return new com.google.gson.JsonPrimitive(dateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                }
+            })
+            .registerTypeAdapter(LocalDate.class, new com.google.gson.JsonDeserializer<LocalDate>() {
+                @Override
+                public LocalDate deserialize(com.google.gson.JsonElement json, java.lang.reflect.Type type,
+                        com.google.gson.JsonDeserializationContext context) throws com.google.gson.JsonParseException {
+                    return LocalDate.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE);
+                }
+            })
+            .registerTypeAdapter(LocalDateTime.class, new com.google.gson.JsonDeserializer<LocalDateTime>() {
+                @Override
+                public LocalDateTime deserialize(com.google.gson.JsonElement json, java.lang.reflect.Type type,
+                        com.google.gson.JsonDeserializationContext context) throws com.google.gson.JsonParseException {
+                    return LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+                }
+            })
             .create();
     }
 
     public void configureRoutes() {
-        // GET - Listar todos os eventos
-        get("/calendario", (req, res) -> {
-            try {
-                List<Calendario> eventos = calendarioDAO.listarTodos();
-                res.type("application/json");
-                return gson.toJson(eventos);
-            } catch (Exception e) {
-                res.status(500);
-                return "{\"error\": \"Erro ao buscar eventos: " + e.getMessage() + "\"}";
-            }
-        });
+        // Listar todos os eventos
+        get("/calendario", listarEventos);
+        
+        // Listar eventos por mês
+        get("/calendario/mes/:ano/:mes", listarEventosPorMes);
+        
+        // Buscar evento por ID
+        get("/calendario/:id", buscarEvento);
+        
+        // Criar novo evento
+        post("/calendario", criarEvento);
+        
+        // Atualizar evento
+        put("/calendario/:id", atualizarEvento);
+        
+        // Excluir evento
+        delete("/calendario/:id", excluirEvento);
+        
+        // Marcar como concluído
+        put("/calendario/:id/concluir", marcarConcluido);
+        
+        // Desfazer conclusão
+        put("/calendario/:id/desfazer-conclusao", desfazerConclusao);
+    }
 
-        // GET - Buscar evento por ID
-        get("/calendario/:id", (req, res) -> {
-            try {
-                int id = Integer.parseInt(req.params(":id"));
-                Calendario evento = calendarioDAO.buscarPorId(id);
-                
-                if (evento == null) {
-                    res.status(404);
-                    return "{\"error\": \"Evento não encontrado\"}";
-                }
-                
+    private Route listarEventos = (req, res) -> {
+        try {
+            List<Calendario> eventos = calendarioDAO.listarEventos();
+            res.type("application/json");
+            return gson.toJson(eventos);
+        } catch (Exception e) {
+            res.status(500);
+            return "{\"error\": \"Erro ao buscar eventos: " + e.getMessage() + "\"}";
+        }
+    };
+
+    private Route listarEventosPorMes = (req, res) -> {
+        try {
+            int ano = Integer.parseInt(req.params(":ano"));
+            int mes = Integer.parseInt(req.params(":mes"));
+            List<Calendario> eventos = calendarioDAO.listarEventosPorMes(ano, mes);
+            res.type("application/json");
+            return gson.toJson(eventos);
+        } catch (Exception e) {
+            res.status(500);
+            return "{\"error\": \"Erro ao buscar eventos do mês: " + e.getMessage() + "\"}";
+        }
+    };
+
+    private Route buscarEvento = (req, res) -> {
+        try {
+            int id = Integer.parseInt(req.params(":id"));
+            Calendario evento = calendarioDAO.buscarEvento(id);
+            
+            if (evento != null) {
                 res.type("application/json");
                 return gson.toJson(evento);
-            } catch (NumberFormatException e) {
-                res.status(400);
-                return "{\"error\": \"ID inválido\"}";
-            } catch (Exception e) {
-                res.status(500);
-                return "{\"error\": \"Erro ao buscar evento\"}";
+            } else {
+                res.status(404);
+                return "{\"error\": \"Evento não encontrado\"}";
             }
-        });
+        } catch (Exception e) {
+            res.status(500);
+            return "{\"error\": \"Erro ao buscar evento: " + e.getMessage() + "\"}";
+        }
+    };
 
-        // POST - Criar novo evento
-        post("/calendario", (req, res) -> {
-            try {
-                Calendario evento = parseEventoFromJson(req.body());
-                
-                // Validações
-                if (evento.getTitulo() == null || evento.getTitulo().trim().isEmpty()) {
-                    res.status(400);
-                    return "{\"error\": \"Título é obrigatório\"}";
-                }
-                
-                if (evento.getData() == null) {
-                    res.status(400);
-                    return "{\"error\": \"Data é obrigatória\"}";
-                }
-                
-                if (evento.getTipo() == null || evento.getTipo().trim().isEmpty()) {
-                    res.status(400);
-                    return "{\"error\": \"Tipo é obrigatório\"}";
-                }
-                
-                Calendario eventoSaved = calendarioDAO.criarEvento(evento);
-                
-                if (eventoSaved == null) {
-                    res.status(500);
-                    return "{\"error\": \"Erro ao criar evento\"}";
-                }
-                
+    private Route criarEvento = (req, res) -> {
+        try {
+            Calendario evento = gson.fromJson(req.body(), Calendario.class);
+            
+            // Definir valores padrão
+            if (evento.getUsuarioId() == 0) {
+                evento.setUsuarioId(1); // Default user ID
+            }
+            
+            boolean sucesso = calendarioDAO.criarEvento(evento);
+            
+            if (sucesso) {
                 res.status(201);
-                res.type("application/json");
-                return gson.toJson(eventoSaved);
-            } catch (Exception e) {
+                return "{\"message\": \"Evento criado com sucesso\"}";
+            } else {
                 res.status(500);
-                return "{\"error\": \"Erro ao processar requisição: " + e.getMessage() + "\"}";
+                return "{\"error\": \"Erro ao criar evento\"}";
             }
-        });
+        } catch (Exception e) {
+            res.status(500);
+            return "{\"error\": \"Erro ao criar evento: " + e.getMessage() + "\"}";
+        }
+    };
 
-        // PUT - Atualizar evento
-        put("/calendario/:id", (req, res) -> {
-            try {
-                int id = Integer.parseInt(req.params(":id"));
-                Calendario evento = parseEventoFromJson(req.body());
-                evento.setId(id);
-                
-                // Validações
-                if (evento.getTitulo() == null || evento.getTitulo().trim().isEmpty()) {
-                    res.status(400);
-                    return "{\"error\": \"Título é obrigatório\"}";
-                }
-                
-                if (evento.getData() == null) {
-                    res.status(400);
-                    return "{\"error\": \"Data é obrigatória\"}";
-                }
-                
-                boolean sucesso = calendarioDAO.atualizarEvento(evento);
-                
-                if (!sucesso) {
-                    res.status(404);
-                    return "{\"error\": \"Evento não encontrado\"}";
-                }
-                
-                res.type("application/json");
-                return gson.toJson(evento);
-            } catch (NumberFormatException e) {
-                res.status(400);
-                return "{\"error\": \"ID inválido\"}";
-            } catch (Exception e) {
+    private Route atualizarEvento = (req, res) -> {
+        try {
+            int id = Integer.parseInt(req.params(":id"));
+            Calendario evento = gson.fromJson(req.body(), Calendario.class);
+            evento.setId(id);
+            
+            boolean sucesso = calendarioDAO.atualizarEvento(evento);
+            
+            if (sucesso) {
+                return "{\"message\": \"Evento atualizado com sucesso\"}";
+            } else {
                 res.status(500);
                 return "{\"error\": \"Erro ao atualizar evento\"}";
             }
-        });
+        } catch (Exception e) {
+            res.status(500);
+            return "{\"error\": \"Erro ao atualizar evento: " + e.getMessage() + "\"}";
+        }
+    };
 
-        // DELETE - Deletar evento
-        delete("/calendario/:id", (req, res) -> {
-            try {
-                int id = Integer.parseInt(req.params(":id"));
-                boolean sucesso = calendarioDAO.deletarEvento(id);
-                
-                if (!sucesso) {
-                    res.status(404);
-                    return "{\"error\": \"Evento não encontrado\"}";
-                }
-                
-                return "{\"message\": \"Evento deletado com sucesso\"}";
-            } catch (NumberFormatException e) {
-                res.status(400);
-                return "{\"error\": \"ID inválido\"}";
-            } catch (Exception e) {
+    private Route excluirEvento = (req, res) -> {
+        try {
+            int id = Integer.parseInt(req.params(":id"));
+            boolean sucesso = calendarioDAO.excluirEvento(id);
+            
+            if (sucesso) {
+                return "{\"message\": \"Evento excluído com sucesso\"}";
+            } else {
                 res.status(500);
-                return "{\"error\": \"Erro ao deletar evento\"}";
+                return "{\"error\": \"Erro ao excluir evento\"}";
             }
-        });
+        } catch (Exception e) {
+            res.status(500);
+            return "{\"error\": \"Erro ao excluir evento: " + e.getMessage() + "\"}";
+        }
+    };
 
-        // GET - Buscar eventos por data
-        get("/calendario/data/:data", (req, res) -> {
-            try {
-                String dataStr = req.params(":data");
-                LocalDate data = LocalDate.parse(dataStr);
-                List<Calendario> eventos = calendarioDAO.buscarPorData(data);
-                
-                res.type("application/json");
-                return gson.toJson(eventos);
-            } catch (Exception e) {
-                res.status(500);
-                return "{\"error\": \"Erro ao buscar eventos por data\"}";
-            }
-        });
-
-        // GET - Buscar eventos por tipo
-        get("/calendario/tipo/:tipo", (req, res) -> {
-            try {
-                String tipo = req.params(":tipo");
-                List<Calendario> eventos = calendarioDAO.buscarPorTipo(tipo);
-                
-                res.type("application/json");
-                return gson.toJson(eventos);
-            } catch (Exception e) {
-                res.status(500);
-                return "{\"error\": \"Erro ao buscar eventos por tipo\"}";
-            }
-        });
-
-        // GET - Buscar eventos por título
-        get("/calendario/buscar/:titulo", (req, res) -> {
-            try {
-                String titulo = req.params(":titulo");
-                List<Calendario> eventos = calendarioDAO.buscarPorTitulo(titulo);
-                
-                res.type("application/json");
-                return gson.toJson(eventos);
-            } catch (Exception e) {
-                res.status(500);
-                return "{\"error\": \"Erro ao buscar eventos por título\"}";
-            }
-        });
-
-        // GET - Buscar eventos por mês
-        get("/calendario/mes/:ano/:mes", (req, res) -> {
-            try {
-                int ano = Integer.parseInt(req.params(":ano"));
-                int mes = Integer.parseInt(req.params(":mes"));
-                List<Calendario> eventos = calendarioDAO.buscarPorMes(ano, mes);
-                
-                res.type("application/json");
-                return gson.toJson(eventos);
-            } catch (NumberFormatException e) {
-                res.status(400);
-                return "{\"error\": \"Ano ou mês inválido\"}";
-            } catch (Exception e) {
-                res.status(500);
-                return "{\"error\": \"Erro ao buscar eventos por mês\"}";
-            }
-        });
-
-        // PUT - Marcar evento como concluído
-        put("/calendario/:id/concluir", (req, res) -> {
-            try {
-                int id = Integer.parseInt(req.params(":id"));
-                boolean sucesso = calendarioDAO.marcarConcluido(id, true);
-                
-                if (!sucesso) {
-                    res.status(404);
-                    return "{\"error\": \"Evento não encontrado\"}";
-                }
-                
+    private Route marcarConcluido = (req, res) -> {
+        try {
+            int id = Integer.parseInt(req.params(":id"));
+            boolean sucesso = calendarioDAO.marcarConcluido(id);
+            
+            if (sucesso) {
                 return "{\"message\": \"Evento marcado como concluído\"}";
-            } catch (NumberFormatException e) {
-                res.status(400);
-                return "{\"error\": \"ID inválido\"}";
-            } catch (Exception e) {
+            } else {
                 res.status(500);
                 return "{\"error\": \"Erro ao marcar evento como concluído\"}";
             }
-        });
+        } catch (Exception e) {
+            res.status(500);
+            return "{\"error\": \"Erro ao marcar evento como concluído: " + e.getMessage() + "\"}";
+        }
+    };
 
-        // PUT - Marcar evento como não concluído
-        put("/calendario/:id/desfazer-conclusao", (req, res) -> {
-            try {
-                int id = Integer.parseInt(req.params(":id"));
-                boolean sucesso = calendarioDAO.marcarConcluido(id, false);
-                
-                if (!sucesso) {
-                    res.status(404);
-                    return "{\"error\": \"Evento não encontrado\"}";
-                }
-                
-                return "{\"message\": \"Conclusão do evento desfeita\"}";
-            } catch (NumberFormatException e) {
-                res.status(400);
-                return "{\"error\": \"ID inválido\"}";
-            } catch (Exception e) {
-                res.status(500);
-                return "{\"error\": \"Erro ao desfazer conclusão do evento\"}";
-            }
-        });
-
-        // GET - Health check
-        get("/calendario/health", (req, res) -> {
-            return "{\"status\": \"OK\", \"message\": \"API de Calendário funcionando\"}";
-        });
-    }
-
-    // Método auxiliar para parse manual do JSON
-    // NO CONTROLLER - Método melhorado
-private Calendario parseEventoFromJson(String json) {
-    try {
-        // Usa Gson diretamente para evitar problemas
-        return gson.fromJson(json, Calendario.class);
-    } catch (Exception e) {
-        System.err.println("Erro ao parse JSON: " + e.getMessage());
-        // Fallback para parse manual se necessário
-        return parseManualEventoFromJson(json);
-    }
-}
-
-    // Método auxiliar para parse manual (backup)
-    private Calendario parseManualEventoFromJson(String json) {
-        Calendario evento = new Calendario();
-        
+    private Route desfazerConclusao = (req, res) -> {
         try {
-            // Remove chaves e aspas
-            String cleanJson = json.replaceAll("[{}\"]", "");
-            String[] pairs = cleanJson.split(",");
+            int id = Integer.parseInt(req.params(":id"));
+            boolean sucesso = calendarioDAO.desfazerConclusao(id);
             
-            for (String pair : pairs) {
-                String[] keyValue = pair.split(":");
-                if (keyValue.length == 2) {
-                    String key = keyValue[0].trim();
-                    String value = keyValue[1].trim();
-                    
-                    switch (key) {
-                        case "titulo":
-                            evento.setTitulo(value);
-                            break;
-                        case "descricao":
-                            evento.setDescricao(value);
-                            break;
-                        case "data":
-                            try {
-                                evento.setData(LocalDate.parse(value));
-                            } catch (Exception e) {
-                                evento.setData(LocalDate.now());
-                            }
-                            break;
-                        case "tipo":
-                            evento.setTipo(value);
-                            break;
-                        case "concluido":
-                            evento.setConcluido(Boolean.parseBoolean(value));
-                            break;
-                        case "cor":
-                            evento.setCor(value);
-                            break;
-                        case "localizacao":
-                            evento.setLocalizacao(value);
-                            break;
-                    }
-                }
+            if (sucesso) {
+                return "{\"message\": \"Conclusão desfeita com sucesso\"}";
+            } else {
+                res.status(500);
+                return "{\"error\": \"Erro ao desfazer conclusão\"}";
             }
         } catch (Exception e) {
-            System.err.println("Erro no parse manual: " + e.getMessage());
+            res.status(500);
+            return "{\"error\": \"Erro ao desfazer conclusão: " + e.getMessage() + "\"}";
         }
-        
-        return evento;
-    }
+    };
 }

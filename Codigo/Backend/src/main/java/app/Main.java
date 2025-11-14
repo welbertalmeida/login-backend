@@ -33,7 +33,7 @@ public class Main {
         lancamentoController.configureRoutes();
 
         // Configurar rotas da API de calendário
-        calendarioController.configureRoutes(); 
+        calendarioController.configureRoutes();
         // Configurar rotas da API de carteiras
         carteiraController.configureRoutes();
         
