@@ -47,6 +47,34 @@ body {
   display: flex;
 }
 
+/* Transições suaves para as cores */
+.bg-green-100, .bg-red-100, .bg-gray-50 {
+  transition: all 0.3s ease;
+}
+
+/* Efeito de hover nos dias */
+.cursor-pointer:hover {
+  transform: translateY(-2px);
+}
+
+/* Melhorar a aparência dos eventos individuais */
+.text-xs {
+  border-left: 3px solid;
+}
+
+.text-green-700 {
+  border-left-color: #10b981;
+}
+
+.text-red-700 {
+  border-left-color: #ef4444;
+}
+
+/* Animações suaves */
+.transform {
+  transition: transform 0.2s ease-in-out;
+}
+
 /* Ajuste para dispositivos móveis */
 @media (max-width: 640px) {
   #modalOverlay > div {
