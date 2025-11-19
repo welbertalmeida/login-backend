@@ -1,5 +1,9 @@
+let azureDocumentIntelligence = null;
+
 document.addEventListener("DOMContentLoaded", () => {
   carregarLancamentos();
+  configurarRecursoInteligente();
+  inicializarAzureDocumentIntelligence();
 });
 
 function carregarLancamentos() {
@@ -76,11 +80,6 @@ function excluirLancamento(id) {
 }
 
 //Sistema inteligente 
-
-document.addEventListener("DOMContentLoaded", () => {
-  carregarLancamentos();
-  configurarRecursoInteligente();
-});
 
 function configurarRecursoInteligente() {
   const pdfFileInput = document.getElementById('pdfFile');
@@ -287,4 +286,57 @@ function mostrarErro(mensagem) {
   const mensagemErro = document.getElementById('mensagemErro');
   mensagemErro.textContent = mensagem;
   mensagemErro.classList.remove('d-none');
+}
+
+function inicializarAzureDocumentIntelligence() {
+  // Configure suas credenciais do Azure aqui
+  const endpoint = `https://midas-ia03.cognitiveservices.azure.com/`;
+  const apiKey = `8E8vzLrfD2qSs3UHAkxsqSEO7Q7DT965xu9liabnWwsVX6WfbrFHJQQJ99BKACZoyfiXJ3w3AAALACOGLV0v`;
+  
+  azureDocumentIntelligence = new AzureDocumentIntelligence(endpoint, apiKey);
+  console.log('Azure Document Intelligence inicializado');
+}
+
+// Modifique a função processarPDF para usar o Azure Document Intelligence
+async function processarPDF() {
+  const fileInput = document.getElementById('pdfFile');
+  const file = fileInput.files[0];
+  const statusProcessamento = document.getElementById('statusProcessamento');
+  const mensagemErro = document.getElementById('mensagemErro');
+  const dadosExtraidos = document.getElementById('dadosExtraidos');
+  const btnSalvarLancamento = document.getElementById('btnSalvarLancamento');
+
+  if (!file) {
+    mostrarErro('Por favor, selecione um arquivo PDF.');
+    return;
+  }
+
+  if (!azureDocumentIntelligence) {
+    mostrarErro('Serviço de processamento de documentos não inicializado.');
+    return;
+  }
+
+  // Mostrar status de processamento
+  statusProcessamento.classList.remove('d-none');
+  mensagemErro.classList.add('d-none');
+  dadosExtraidos.classList.add('d-none');
+  btnSalvarLancamento.classList.add('d-none');
+
+  try {
+    const resultado = await azureDocumentIntelligence.processDocument(file);
+    
+    // Esconder status
+    statusProcessamento.classList.add('d-none');
+    
+    if (resultado.success) {
+      preencherFormularioComDadosExtraidos(resultado.dados);
+      dadosExtraidos.classList.remove('d-none');
+      btnSalvarLancamento.classList.remove('d-none');
+    } else {
+      mostrarErro(resultado.error || 'Erro ao extrair dados do PDF.');
+    }
+  } catch (error) {
+    statusProcessamento.classList.add('d-none');
+    mostrarErro('Erro ao processar PDF: ' + error.message);
+  }
 }
