@@ -85,8 +85,7 @@
             <artifactId>azure-ai-documentintelligence</artifactId>
             <version>1.0.6</version>
         </dependency>
-
-
+        
         <!-- Apache PDFBox para fallback -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>

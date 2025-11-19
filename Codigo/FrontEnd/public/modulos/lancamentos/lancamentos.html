@@ -170,18 +170,23 @@
                     <input type="text" class="form-control" id="categoriaLancamento">
                   </div>
                 </div>
-                <div class="row mb-3">
-                  <div class="col-md-6">
-                    <label for="dataLancamento" class="form-label">Data</label>
-                    <input type="date" class="form-control" id="dataLancamento">
+                <!-- No modal do Recurso Inteligente -->
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="dataLancamento" class="form-label">Data</label>
+                        <input type="date" class="form-control" id="dataLancamento">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="carteiraLancamento" class="form-label">Carteira</label>
+                        <input type="text" class="form-control" id="carteiraLancamento" 
+                              list="carteirasSugestoes" placeholder="Digite o nome da carteira" required>
+                        <datalist id="carteirasSugestoes">
+                            <!-- Sugestões serão preenchidas via JavaScript -->
+                        </datalist>
+                        <div class="form-text">Digite o nome de uma carteira existente.</div>
+                        <div id="carteiraFeedback" class="form-text"></div>
+                    </div>
                   </div>
-                  <div class="col-md-6">
-                    <label for="carteiraLancamento" class="form-label">Carteira</label>
-                    <select class="form-select" id="carteiraLancamento">
-                      <option value="">Selecione uma carteira...</option>
-                    </select>
-                  </div>
-                </div>
               </form>
             </div>
           </div>
