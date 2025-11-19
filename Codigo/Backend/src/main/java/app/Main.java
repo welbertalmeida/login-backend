@@ -5,7 +5,6 @@ import controller.TutorialController;
 import controller.LancamentoController;
 import controller.CalendarioController;
 import controller.CarteiraController;
-
 import static spark.Spark.*;
 
 public class Main {
@@ -22,7 +21,6 @@ public class Main {
         LancamentoController lancamentoController = new LancamentoController();
         CalendarioController calendarioController = new CalendarioController(); 
         CarteiraController carteiraController = new CarteiraController();
-        
         // Configurar rotas da API de objetivos
         objetivoController.configureRoutes();
 
@@ -36,6 +34,7 @@ public class Main {
         calendarioController.configureRoutes();
         // Configurar rotas da API de carteiras
         carteiraController.configureRoutes();
+
         
         // Rota de health check
         get("/health", (req, res) -> {
@@ -48,7 +47,6 @@ public class Main {
         });
 
 
-        
         System.out.println(" API Server is running at http://localhost:3003");
         System.out.println(" Endpoints disponíveis:");
         System.out.println("   GET    /objetivos");
